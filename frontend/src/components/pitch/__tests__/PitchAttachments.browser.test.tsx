@@ -1,4 +1,4 @@
-import { page } from "vitest/browser";
+import { commands, page } from "vitest/browser";
 import { cleanup, render } from "@testing-library/react";
 import PitchAttachments from "../PitchAttachments";
 import { listAttachments } from "../../../services/api";
@@ -25,8 +25,10 @@ beforeEach(() => {
   vi.mocked(listAttachments).mockResolvedValue([]);
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // Media emulation outlives the test that set it; the page is file-wide.
+  await commands.emulateMedia("screen");
 });
 
 async function showAttachments() {
@@ -56,5 +58,16 @@ describe("the attachments dropzone on a touchscreen", () => {
 
     expect(hit).toBe(input);
     expect(height).toBeGreaterThanOrEqual(44);
+  });
+});
+
+describe("printing the attachments", () => {
+  it("leaves the dropzone off the paper", async () => {
+    await showAttachments();
+    const zone = page.getByLabelText("Attach a file").element().parentElement;
+
+    await commands.emulateMedia("print");
+
+    expect(zone?.checkVisibility()).toBe(false);
   });
 });

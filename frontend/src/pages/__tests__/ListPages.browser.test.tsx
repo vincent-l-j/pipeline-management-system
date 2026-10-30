@@ -426,4 +426,25 @@ describe("printing a list page", () => {
     expect(caret.checkVisibility()).toBe(false);
     expect(count.checkVisibility()).toBe(true);
   });
+
+  // The filter control does nothing on paper, but which subset the table
+  // holds is part of what the report says.
+  it("states which stage the report is filtered to", async () => {
+    await show(<ReportsPage />, PITCH.title);
+    await userEvent.selectOptions(page.getByRole("combobox"), "due_diligence");
+
+    await commands.emulateMedia("print");
+
+    await expect.element(page.getByText("Stage: Due Diligence")).toBeVisible();
+  });
+
+  it("states that an unfiltered report covers every stage", async () => {
+    await show(<ReportsPage />, PITCH.title);
+
+    await commands.emulateMedia("print");
+
+    await expect
+      .element(page.getByText("All stages", { exact: true }))
+      .toBeVisible();
+  });
 });

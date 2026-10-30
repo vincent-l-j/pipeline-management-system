@@ -258,3 +258,39 @@ async function editMeeting() {
   );
   await userEvent.click(page.getByRole("button", { name: "Edit Meeting" }));
 }
+
+describe("printing a detail page", () => {
+  it.each(DETAIL_PAGES)(
+    "%s leaves its header actions off the paper",
+    async (_name, path, route, element, title, actions) => {
+      await show(path, route, element, title);
+      const controls = actions.map((name) =>
+        page.getByRole("main").getByText(name, { exact: true }).element(),
+      );
+
+      await commands.emulateMedia("print");
+
+      for (const [i, control] of controls.entries()) {
+        expect(control.checkVisibility(), actions[i]).toBe(false);
+      }
+    },
+  );
+
+  // The importer's only content on paper was the button that opens it, so the
+  // card printed as a bordered strip with nothing in it.
+  it("Meeting detail prints no empty card where the note importer sits", async () => {
+    await show(
+      "/meetings/m1",
+      "/meetings/:meetingId",
+      <MeetingDetailPage />,
+      MEETING.title,
+    );
+    const importer = page
+      .getByRole("button", { name: /Import Meeting Notes/ })
+      .element().parentElement;
+
+    await commands.emulateMedia("print");
+
+    expect(importer?.checkVisibility()).toBe(false);
+  });
+});

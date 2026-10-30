@@ -290,7 +290,7 @@ export default function AssessmentCreatePage(): React.JSX.Element {
           </div>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex gap-3 print:hidden">
           <button
             type="submit"
             disabled={saving}

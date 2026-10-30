@@ -126,7 +126,7 @@ export default function MeetingCreatePage(): React.JSX.Element {
                   <button
                     type="button"
                     onClick={loadPitches}
-                    className="font-medium text-navy-900 underline hover:text-navy-700"
+                    className="font-medium text-navy-900 underline hover:text-navy-700 print:hidden"
                   >
                     Try again
                   </button>

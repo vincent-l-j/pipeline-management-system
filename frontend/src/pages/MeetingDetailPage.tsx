@@ -138,7 +138,7 @@ function MeetingDetailPage(): React.JSX.Element {
           <p className="text-navy-700 mb-3">Meeting not found.</p>
           <Link
             to="/meetings"
-            className="inline-block border border-navy-200 text-navy-600 px-4 py-2 rounded-lg text-sm font-medium hover:border-navy-400 transition-colors"
+            className="inline-block border border-navy-200 text-navy-600 px-4 py-2 rounded-lg text-sm font-medium hover:border-navy-400 transition-colors print:hidden"
           >
             Back to Meetings
           </Link>
@@ -157,7 +157,7 @@ function MeetingDetailPage(): React.JSX.Element {
           <button
             type="button"
             onClick={load}
-            className="bg-navy-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-navy-800 transition-colors"
+            className="bg-navy-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-navy-800 transition-colors print:hidden"
           >
             Try again
           </button>
@@ -284,8 +284,10 @@ function MeetingDetailPage(): React.JSX.Element {
             </>
           )}
 
-          {/* AI Notetaker import section */}
-          <AINoteImporter onImport={handleNoteImport} />
+          {/* AI Notetaker import section — a tool, so nothing to put on paper */}
+          <div className="print:hidden">
+            <AINoteImporter onImport={handleNoteImport} />
+          </div>
         </div>
 
         {/* Sidebar — right column */}

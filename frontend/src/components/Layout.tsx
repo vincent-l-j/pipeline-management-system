@@ -126,7 +126,7 @@ export default function Layout({ children }: LayoutProps) {
           type="button"
           onClick={closeDrawer}
           aria-label="Close navigation"
-          className="fixed inset-0 z-20 bg-navy-950/60 md:hidden"
+          className="fixed inset-0 z-20 bg-navy-950/60 print:hidden md:hidden"
         />
       )}
 

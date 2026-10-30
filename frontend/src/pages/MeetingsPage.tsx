@@ -69,7 +69,7 @@ export default function MeetingsPage(): React.JSX.Element {
           {canCreate && (
             <Link
               to="/meetings/new"
-              className="text-sm text-navy-600 underline hover:text-navy-900"
+              className="text-sm text-navy-600 underline hover:text-navy-900 print:hidden"
             >
               Log your first meeting
             </Link>

@@ -322,7 +322,7 @@ export default function OrganisationsPage(): React.JSX.Element {
             className={`${inputClass} resize-none`}
             rows={3}
           />
-          <div className="flex gap-2">
+          <div className="flex gap-2 print:hidden">
             <button
               onClick={() => {
                 void addOrg();
@@ -489,7 +489,7 @@ export default function OrganisationsPage(): React.JSX.Element {
                             className={`${inputClass} resize-none`}
                             rows={2}
                           />
-                          <div className="flex gap-2">
+                          <div className="flex gap-2 print:hidden">
                             <button
                               onClick={() => {
                                 void saveEdit(org);

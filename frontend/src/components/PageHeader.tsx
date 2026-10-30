@@ -19,7 +19,7 @@ export default function PageHeader({
           <p className="mt-1 text-sm text-navy-500">{description}</p>
         )}
       </div>
-      {action && <div>{action}</div>}
+      {action && <div className="print:hidden">{action}</div>}
     </div>
   );
 }

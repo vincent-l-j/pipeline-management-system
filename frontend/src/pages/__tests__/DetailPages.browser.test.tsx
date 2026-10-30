@@ -276,6 +276,40 @@ describe("printing a detail page", () => {
     },
   );
 
+  // Each entry is a row that navigates, and on paper a count over an empty
+  // card contradicts itself.
+  it("prints the pitch's meetings and assessments, not just their counts", async () => {
+    const responses: Record<string, unknown> = {
+      ...RESPONSES,
+      "/meetings?pitch_id=p1": [MEETING],
+      "/pitches/p1/assessments": [
+        {
+          id: "a1",
+          pitch_id: "p1",
+          version: 1,
+          assessment_date: "2026-05-27",
+          recommendation: "proceed",
+        },
+      ],
+    };
+    apiMocks.get.mockImplementation((url: string) =>
+      Promise.resolve({ data: responses[url] }),
+    );
+    await show(
+      "/pitches/p1",
+      "/pitches/:pitchId",
+      <PitchDetailPage />,
+      PITCH.title,
+    );
+    const meeting = page.getByText(MEETING.title).element();
+    const assessment = page.getByText("v1", { exact: true }).element();
+
+    await commands.emulateMedia("print");
+
+    expect(meeting.checkVisibility()).toBe(true);
+    expect(assessment.checkVisibility()).toBe(true);
+  });
+
   // The importer's only content on paper was the button that opens it, so the
   // card printed as a bordered strip with nothing in it.
   it("Meeting detail prints no empty card where the note importer sits", async () => {

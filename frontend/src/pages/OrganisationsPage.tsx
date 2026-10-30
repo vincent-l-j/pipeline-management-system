@@ -381,7 +381,7 @@ export default function OrganisationsPage(): React.JSX.Element {
                     People
                   </th>
                   {(canEdit || canRemove) && (
-                    <th className="text-right px-4 py-3 font-semibold text-navy-700">
+                    <th className="text-right px-4 py-3 font-semibold text-navy-700 print:hidden">
                       Actions
                     </th>
                   )}
@@ -535,14 +535,17 @@ export default function OrganisationsPage(): React.JSX.Element {
                             }}
                             className="inline-flex items-center gap-1 text-navy-600 hover:text-navy-900"
                           >
-                            <span className="text-xs" aria-hidden="true">
+                            <span
+                              className="text-xs print:hidden"
+                              aria-hidden="true"
+                            >
                               {expandedId === org.id ? "▾" : "▸"}
                             </span>
                             {peopleAt(contacts, org.id).length}
                           </button>
                         </td>
                         {(canEdit || canRemove) && (
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3 text-right print:hidden">
                             {confirmingId === org.id ? (
                               <span className="inline-flex gap-2">
                                 <button

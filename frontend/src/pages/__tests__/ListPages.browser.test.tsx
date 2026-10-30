@@ -215,8 +215,10 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // Media emulation outlives the test that set it; the page is file-wide.
+  await commands.emulateMedia("screen");
 });
 
 /** Renders a page and waits for the record its fixtures put on screen. */
@@ -384,5 +386,44 @@ describe("pages without a table, on a 360px screen", () => {
       .toBeVisible();
 
     expect(viewportOverflow()).toBeLessThanOrEqual(0);
+  });
+});
+
+describe("printing a list page", () => {
+  const ACTION_PAGES: [name: string, element: ReactElement, settled: string][] =
+    [
+      ["Contacts", <ContactsPage />, CONTACT.email],
+      ["Organisations", <OrganisationsPage />, ORGANISATION.name],
+      ["Users", <UsersPage />, USERS[0].email],
+    ];
+
+  // Edit and Remove do nothing on paper, and their column takes width from
+  // the data beside it.
+  it.each(ACTION_PAGES)(
+    "%s leaves its actions column off the paper",
+    async (_name, element, settled) => {
+      await show(element, settled);
+      const column = [
+        page.getByText("Actions", { exact: true }).element(),
+        ...page.getByRole("button", { name: "Edit" }).elements(),
+      ];
+
+      await commands.emulateMedia("print");
+
+      for (const cell of column) expect(cell.checkVisibility()).toBe(false);
+    },
+  );
+
+  it("prints how many people an organisation has, without the caret that expands them", async () => {
+    await show(<OrganisationsPage />, ORGANISATION.name);
+    const caret = page.getByText("▸").first().element();
+    const count = page
+      .getByRole("button", { name: `Show people at ${ORGANISATION.name}` })
+      .element();
+
+    await commands.emulateMedia("print");
+
+    expect(caret.checkVisibility()).toBe(false);
+    expect(count.checkVisibility()).toBe(true);
   });
 });

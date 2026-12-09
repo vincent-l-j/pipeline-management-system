@@ -11,7 +11,11 @@ import MeetingAttendees from "../components/meetings/MeetingAttendees";
 import AINoteImporter from "../components/meetings/AINoteImporter";
 import type { ParsedNotes } from "../components/meetings/AINoteImporter";
 import OptionSelect, { type SelectOption } from "../components/ui/OptionSelect";
+import SaveBar from "../components/ui/SaveBar";
+import FormError, { useFormError } from "../components/ui/FormError";
+import { inputClass, labelClass } from "../components/ui/formStyles";
 import api from "../services/api";
+import { apiErrorMessage } from "../services/apiError";
 
 const PLATFORMS: readonly SelectOption[] = [
   { value: "teams", label: "Microsoft Teams" },
@@ -66,6 +70,7 @@ function MeetingDetailPage(): React.JSX.Element {
   const [editing, setEditing] = useState<boolean>(false);
   const [editForm, setEditForm] = useState<EditForm>({} as EditForm);
   const [saving, setSaving] = useState<boolean>(false);
+  const [error, setError] = useFormError();
 
   useEffect((): void => {
     if (!meetingId) {
@@ -104,6 +109,7 @@ function MeetingDetailPage(): React.JSX.Element {
     e.preventDefault();
     if (!meetingId) return;
     setSaving(true);
+    setError(null);
     try {
       const payload = {
         ...editForm,
@@ -122,7 +128,7 @@ function MeetingDetailPage(): React.JSX.Element {
       setMeeting(data);
       setEditing(false);
     } catch (err) {
-      console.error("Failed to save:", err);
+      setError(apiErrorMessage(err, "Failed to save meeting"));
     }
     setSaving(false);
   }
@@ -158,10 +164,6 @@ function MeetingDetailPage(): React.JSX.Element {
       </Layout>
     );
   }
-
-  const inputClass =
-    "w-full border border-navy-200 rounded-lg px-3 py-2 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-300";
-  const labelClass = "block text-sm font-medium text-navy-700 mb-1";
 
   return (
     <Layout>
@@ -199,6 +201,8 @@ function MeetingDetailPage(): React.JSX.Element {
               }}
               className="bg-white rounded-xl border border-navy-100 p-6 space-y-4"
             >
+              <FormError error={error} />
+
               <h2 className="text-lg font-semibold text-navy-900">
                 Edit Meeting Details
               </h2>
@@ -211,6 +215,7 @@ function MeetingDetailPage(): React.JSX.Element {
                   id="meeting-title"
                   type="text"
                   required
+                  disabled={saving}
                   value={editForm.title}
                   onChange={(e) => {
                     setEditForm((prev) => ({ ...prev, title: e.target.value }));
@@ -229,6 +234,7 @@ function MeetingDetailPage(): React.JSX.Element {
                     id="meeting-date"
                     type="date"
                     required
+                    disabled={saving}
                     value={editForm.meeting_date}
                     onChange={(e) => {
                       setEditForm((prev) => ({
@@ -246,6 +252,7 @@ function MeetingDetailPage(): React.JSX.Element {
                   <input
                     id="meeting-time"
                     type="time"
+                    disabled={saving}
                     value={editForm.meeting_time}
                     onChange={(e) => {
                       setEditForm((prev) => ({
@@ -261,6 +268,7 @@ function MeetingDetailPage(): React.JSX.Element {
                 <OptionSelect
                   id="meeting-platform"
                   label="Platform"
+                  disabled={saving}
                   value={editForm.platform}
                   options={PLATFORMS}
                   placeholder="Select platform..."
@@ -277,6 +285,7 @@ function MeetingDetailPage(): React.JSX.Element {
                 <textarea
                   id="meeting-summary"
                   rows={3}
+                  disabled={saving}
                   value={editForm.summary}
                   onChange={(e) => {
                     setEditForm((prev) => ({
@@ -296,6 +305,7 @@ function MeetingDetailPage(): React.JSX.Element {
                 <textarea
                   id="meeting-key-points"
                   rows={3}
+                  disabled={saving}
                   value={editForm.key_points}
                   onChange={(e) => {
                     setEditForm((prev) => ({
@@ -315,6 +325,7 @@ function MeetingDetailPage(): React.JSX.Element {
                 <textarea
                   id="meeting-action-items"
                   rows={3}
+                  disabled={saving}
                   value={editForm.action_items}
                   onChange={(e) => {
                     setEditForm((prev) => ({
@@ -338,6 +349,7 @@ function MeetingDetailPage(): React.JSX.Element {
                   <input
                     id="meeting-follow-up-date"
                     type="date"
+                    disabled={saving}
                     value={editForm.follow_up_date}
                     onChange={(e) => {
                       setEditForm((prev) => ({
@@ -358,6 +370,7 @@ function MeetingDetailPage(): React.JSX.Element {
                   <input
                     id="meeting-recording-link"
                     type="text"
+                    disabled={saving}
                     value={editForm.recording_link}
                     onChange={(e) => {
                       setEditForm((prev) => ({
@@ -371,7 +384,7 @@ function MeetingDetailPage(): React.JSX.Element {
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <SaveBar>
                 <button
                   type="submit"
                   disabled={saving}
@@ -382,13 +395,14 @@ function MeetingDetailPage(): React.JSX.Element {
                 <button
                   type="button"
                   onClick={() => {
+                    setError(null);
                     setEditing(false);
                   }}
                   className="border border-navy-200 text-navy-600 px-5 py-2 rounded-lg text-sm font-medium hover:border-navy-400 transition-colors"
                 >
                   Cancel
                 </button>
-              </div>
+              </SaveBar>
             </form>
           ) : (
             /* View mode */

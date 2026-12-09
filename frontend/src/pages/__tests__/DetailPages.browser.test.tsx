@@ -169,7 +169,7 @@ describe("detail pages on a 360px screen", () => {
 describe("the meeting edit form on a 360px screen", () => {
   // Wider than half the viewport is what a field cannot be while a second
   // column sits beside it, which is the squeeze the collapse exists to undo.
-  it.each(["Follow-up Date", "Recording Link"])(
+  it.each(["Date *", "Time", "Platform", "Follow-up Date", "Recording Link"])(
     "gives %s a column to itself",
     async (label) => {
       await show(

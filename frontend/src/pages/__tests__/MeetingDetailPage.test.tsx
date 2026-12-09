@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import MeetingDetailPage from "../MeetingDetailPage";
@@ -171,7 +171,6 @@ describe("MeetingDetailPage's edit form", () => {
       }),
     ]);
   });
-
   it("adds a line, rather than saving, when Enter is pressed in the notes", async () => {
     const user = await openEditor();
     const summary = screen.getByLabelText("Summary");
@@ -180,5 +179,87 @@ describe("MeetingDetailPage's edit form", () => {
 
     expect(summary).toHaveValue("Talked soil\nMore");
     expect(apiMocks.patch.mock).not.toHaveBeenCalled();
+  });
+
+  it("names Date, Time and Platform by their labels and fills them", async () => {
+    await openEditor();
+
+    expect(screen.getByLabelText("Date *")).toHaveValue("2026-05-20");
+    expect(screen.getByLabelText("Time")).toHaveValue("14:30");
+    expect(screen.getByLabelText("Platform")).toHaveValue("zoom");
+  });
+
+  it("saves a changed date, time and platform and shows what was saved", async () => {
+    apiMocks.patch.mockResolvedValue({
+      data: {
+        ...MEETING,
+        meeting_date: "2026-05-21",
+        meeting_time: "09:15:00",
+        platform: "phone",
+      },
+    });
+    const user = await openEditor();
+
+    fireEvent.change(screen.getByLabelText("Date *"), {
+      target: { value: "2026-05-21" },
+    });
+    fireEvent.change(screen.getByLabelText("Time"), {
+      target: { value: "09:15" },
+    });
+    await user.selectOptions(screen.getByLabelText("Platform"), "phone");
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(patched()).toEqual([
+      "/meetings/m1",
+      expect.objectContaining({
+        meeting_date: "2026-05-21",
+        meeting_time: "09:15",
+        platform: "phone",
+      }),
+    ]);
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole("definition").map((dd) => dd.textContent),
+      ).toEqual(expect.arrayContaining(["2026-05-21", "09:15:00", "Phone"]));
+    });
+  });
+
+  it("clears an emptied time", async () => {
+    apiMocks.patch.mockResolvedValue({ data: MEETING });
+    const user = await openEditor();
+
+    fireEvent.change(screen.getByLabelText("Time"), { target: { value: "" } });
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(patched()).toEqual([
+      "/meetings/m1",
+      expect.objectContaining({ meeting_time: null }),
+    ]);
+  });
+
+  it("shows no platform chosen for a meeting recorded without one", async () => {
+    RESPONSES["/meetings/m1"] = { ...MEETING, platform: null };
+    try {
+      await openEditor();
+
+      const platform = screen.getByLabelText<HTMLSelectElement>("Platform");
+      expect(platform).toHaveValue("");
+      expect(platform.selectedOptions[0]).toHaveTextContent(
+        "Select platform...",
+      );
+    } finally {
+      RESPONSES["/meetings/m1"] = MEETING;
+    }
+  });
+
+  it("offers no way to change the meeting's pitch, and never sends one", async () => {
+    apiMocks.patch.mockResolvedValue({ data: MEETING });
+    const user = await openEditor();
+
+    expect(
+      screen.queryByRole("combobox", { name: "Linked Pitch *" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    expect(patched()[1]).not.toHaveProperty("pitch_id");
   });
 });

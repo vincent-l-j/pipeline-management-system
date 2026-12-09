@@ -10,7 +10,16 @@ import PageHeader from "../components/PageHeader";
 import MeetingAttendees from "../components/meetings/MeetingAttendees";
 import AINoteImporter from "../components/meetings/AINoteImporter";
 import type { ParsedNotes } from "../components/meetings/AINoteImporter";
+import OptionSelect, { type SelectOption } from "../components/ui/OptionSelect";
 import api from "../services/api";
+
+const PLATFORMS: readonly SelectOption[] = [
+  { value: "teams", label: "Microsoft Teams" },
+  { value: "zoom", label: "Zoom" },
+  { value: "in_person", label: "In Person" },
+  { value: "phone", label: "Phone" },
+  { value: "other", label: "Other" },
+];
 
 const PLATFORM_LABELS: Record<string, string> = {
   teams: "Microsoft Teams",
@@ -39,6 +48,9 @@ interface Meeting {
 
 interface EditForm {
   title: string;
+  meeting_date: string;
+  meeting_time: string;
+  platform: string;
   summary: string;
   key_points: string;
   action_items: string;
@@ -75,6 +87,10 @@ function MeetingDetailPage(): React.JSX.Element {
     if (!meeting) return;
     setEditForm({
       title: meeting.title,
+      meeting_date: meeting.meeting_date,
+      // The API stores seconds; the time input edits to the minute.
+      meeting_time: meeting.meeting_time?.slice(0, 5) ?? "",
+      platform: meeting.platform ?? "",
       summary: meeting.summary ?? "",
       key_points: meeting.key_points ?? "",
       action_items: meeting.action_items ?? "",
@@ -91,6 +107,8 @@ function MeetingDetailPage(): React.JSX.Element {
     try {
       const payload = {
         ...editForm,
+        meeting_time: editForm.meeting_time || null,
+        platform: editForm.platform || null,
         summary: editForm.summary || null,
         key_points: editForm.key_points || null,
         action_items: editForm.action_items || null,
@@ -113,6 +131,9 @@ function MeetingDetailPage(): React.JSX.Element {
     if (!meeting) return;
     setEditForm({
       title: meeting.title,
+      meeting_date: meeting.meeting_date,
+      meeting_time: meeting.meeting_time?.slice(0, 5) ?? "",
+      platform: meeting.platform ?? "",
       summary: parsed.summary,
       key_points: parsed.key_points?.join("\n") ?? "",
       action_items: parsed.action_items?.join("\n") ?? "",
@@ -196,6 +217,56 @@ function MeetingDetailPage(): React.JSX.Element {
                   }}
                   placeholder="e.g. Discovery call with AgriTech Co"
                   className={inputClass}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label htmlFor="meeting-date" className={labelClass}>
+                    Date *
+                  </label>
+                  <input
+                    id="meeting-date"
+                    type="date"
+                    required
+                    value={editForm.meeting_date}
+                    onChange={(e) => {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        meeting_date: e.target.value,
+                      }));
+                    }}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="meeting-time" className={labelClass}>
+                    Time
+                  </label>
+                  <input
+                    id="meeting-time"
+                    type="time"
+                    value={editForm.meeting_time}
+                    onChange={(e) => {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        meeting_time: e.target.value,
+                      }));
+                    }}
+                    className={inputClass}
+                  />
+                </div>
+                {/* A blank option, so a meeting recorded without a platform
+                    shows none chosen rather than the first one. */}
+                <OptionSelect
+                  id="meeting-platform"
+                  label="Platform"
+                  value={editForm.platform}
+                  options={PLATFORMS}
+                  placeholder="Select platform..."
+                  onChange={(platform) => {
+                    setEditForm((prev) => ({ ...prev, platform }));
+                  }}
                 />
               </div>
 

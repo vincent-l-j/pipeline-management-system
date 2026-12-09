@@ -1,10 +1,11 @@
-import { page, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ReactElement } from "react";
 import MeetingDetailPage from "../MeetingDetailPage";
 import PitchDetailPage from "../PitchDetailPage";
 import { createApiMocks } from "../../test/mocks/api";
+import { unobscured } from "../../test/unobscured";
 
 vi.mock("../../services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
@@ -79,8 +80,11 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // Media emulation and scroll outlive the test that set them.
+  await commands.emulateMedia("screen");
+  window.scrollTo(0, 0);
 });
 
 function viewportOverflow(): number {
@@ -185,4 +189,59 @@ describe("the meeting edit form on a 360px screen", () => {
       ).toBeGreaterThan(window.innerWidth / 2);
     },
   );
+
+  it("shows the save action before the form has been scrolled at all", async () => {
+    await editMeeting();
+    // Without a form taller than the screen there is nothing to pin.
+    expect(document.documentElement.scrollHeight).toBeGreaterThan(
+      window.innerHeight,
+    );
+
+    const { top, bottom } = page
+      .getByRole("button", { name: "Save Changes" })
+      .element()
+      .getBoundingClientRect();
+
+    expect(window.scrollY).toBe(0);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(bottom).toBeLessThanOrEqual(window.innerHeight);
+  });
+
+  // Tapped from the foot of the form, the banner above the first field is
+  // off-screen; the reason has to come to the user.
+  it("shows why a save was refused without the form being scrolled back up", async () => {
+    apiMocks.patch.mockRejectedValue({
+      response: { status: 422, data: { detail: "Bad date" } },
+    });
+    await editMeeting();
+    window.scrollTo(0, document.documentElement.scrollHeight);
+
+    await commands.tap('button[type="submit"]');
+
+    const alert = page.getByRole("alert");
+    await expect.element(alert).toHaveTextContent("Bad date");
+    expect(unobscured(alert.element())).toEqual({
+      inViewport: true,
+      onTop: true,
+    });
+  });
+
+  it("does not print the save bar", async () => {
+    await editMeeting();
+    const bar = page.getByTestId("save-bar").element();
+
+    await commands.emulateMedia("print");
+
+    expect(bar.checkVisibility()).toBe(false);
+  });
 });
+
+async function editMeeting() {
+  await show(
+    "/meetings/m1",
+    "/meetings/:meetingId",
+    <MeetingDetailPage />,
+    MEETING.title,
+  );
+  await userEvent.click(page.getByRole("button", { name: "Edit Meeting" }));
+}

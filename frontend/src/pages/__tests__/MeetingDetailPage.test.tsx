@@ -262,4 +262,78 @@ describe("MeetingDetailPage's edit form", () => {
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
     expect(patched()[1]).not.toHaveProperty("pitch_id");
   });
+
+  it("shows and announces why a save was refused, keeping the changes", async () => {
+    apiMocks.patch.mockRejectedValue({
+      response: { status: 422, data: { detail: "Bad date" } },
+    });
+    const user = await openEditor();
+    await user.type(screen.getByLabelText("Meeting Title *"), " two");
+
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Bad date");
+    expect(screen.getByLabelText("Meeting Title *")).toHaveValue(
+      "Discovery call two",
+    );
+  });
+
+  it("renders a validation failure's list of errors as text", async () => {
+    apiMocks.patch.mockRejectedValue({
+      response: {
+        status: 422,
+        data: { detail: [{ msg: "Input should be a valid date" }] },
+      },
+    });
+    const user = await openEditor();
+
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Input should be a valid date",
+    );
+  });
+
+  it("drops the refusal once a later save succeeds", async () => {
+    apiMocks.patch.mockRejectedValue({
+      response: { status: 422, data: { detail: "Bad date" } },
+    });
+    const user = await openEditor();
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    await screen.findByRole("alert");
+
+    apiMocks.patch.mockResolvedValue({ data: MEETING });
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+    await user.click(screen.getByRole("button", { name: "Edit Meeting" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("drops the refusal when the edit is cancelled", async () => {
+    apiMocks.patch.mockRejectedValue({
+      response: { status: 422, data: { detail: "Bad date" } },
+    });
+    const user = await openEditor();
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    await screen.findByRole("alert");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByLabelText("Meeting Title *")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Edit Meeting" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("allows one save at a time", async () => {
+    apiMocks.patch.mockReturnValue(new Promise(() => undefined));
+    const user = await openEditor();
+
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled();
+    expect(screen.getByLabelText("Meeting Title *")).toBeDisabled();
+  });
 });

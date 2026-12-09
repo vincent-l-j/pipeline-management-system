@@ -20,7 +20,8 @@ no submit, the same shape as `components/pitch/PitchFormFields.tsx`. A pure modu
 the same component, reports a refused save through `FormError`, and puts its actions in
 `SaveBar`. The meeting load, the pitch list and the save each get a 15-second timeout and a
 designed error state with a retry (A5). The pipeline page already has that pattern, and its
-timeout constant moves to `services/api.ts` now that it has a third user.
+timeout constant moves to its own module, `services/requestTimeout.ts`, now that it has a third
+user.
 
 There's no backend change and no new dependency. The work is built as the spec's six stories,
 in order. Each one is a commit that cuts through both pages and leaves the suites green.
@@ -54,7 +55,7 @@ has already fetched.
 sends `pitch_id` (FR-002).
 
 **Scale/Scope**: 2 new source files, 3 changed source files (`MeetingCreatePage`,
-`MeetingDetailPage`, `PipelinePage`, the last only for the moved constant), 1 changed in
+`MeetingDetailPage`, `PipelinePage`, the last only for the moved constant), 1 new in
 `services/`, 1 doc. About 6 test files.
 
 ## Constitution Check
@@ -67,7 +68,7 @@ telemetry work.
 
 | Rule                          | Applies | How the plan complies                                                                                                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C1 Optimize for deletion      | Yes     | One new component and one pure module, each well under a day to rewrite. The component has two call sites, not three, so it's recorded in Complexity Tracking with the evidence that justifies it. `MeetingDetailPage` shrinks as its hand-written form goes. `REQUEST_TIMEOUT_MS` moves to `services/api.ts` because this plan gives it its third user.                                              |
+| C1 Optimize for deletion      | Yes     | One new component and one pure module, each well under a day to rewrite. The component has two call sites, not three, so it's recorded in Complexity Tracking with the evidence that justifies it. `MeetingDetailPage` shrinks as its hand-written form goes. `REQUEST_TIMEOUT_MS` moves to `services/requestTimeout.ts` because this plan gives it its third user.                                   |
 | C2 Explicit dependencies      | Yes     | `MeetingFormFields` takes everything as props (`values`, `onChange`, `disabled`, `pitchField`, `platformPlaceholder`) and fetches nothing. `newMeetingForm()` reads the date when called, not at import, the same as `newPitchForm`.                                                                                                                                                                  |
 | C3 Test the transformation    | Yes     | `meetingForm.ts` is unit-tested with no mocks: nulls become blanks, blanks become nulls, and the time is trimmed to the minute. The page tests mock `services/api` and stub `Layout`, the grandfathered pattern every page test follows; both are recorded in Complexity Tracking. Each story starts with a failing test. There's no backend change, so no backend test.                              |
 | C4 Discoverable commands      | Yes     | No new repeatable action. The existing `npm test`, `npm run test:browser`, `npm run lint`, `npm run typecheck` and `npm run format:check` cover it.                                                                                                                                                                                                                                                   |
@@ -107,7 +108,7 @@ frontend/src/
 ├── pages/MeetingCreatePage.tsx                           # renders MeetingFormFields; pitch-list timeout + retry
 ├── pages/MeetingDetailPage.tsx                           # edit panel: <form>, MeetingFormFields, FormError, SaveBar; load timeout + retry
 ├── pages/PipelinePage.tsx                                # imports REQUEST_TIMEOUT_MS instead of defining it
-├── services/api.ts                                       # export REQUEST_TIMEOUT_MS
+├── services/requestTimeout.ts                            # export REQUEST_TIMEOUT_MS
 ├── pages/__tests__/MeetingDetailPage.test.tsx            # new (jsdom)
 ├── pages/__tests__/MeetingCreatePage.test.tsx            # pitch-list error state
 ├── pages/__tests__/DetailPages.browser.test.tsx          # 360px: date/time/platform columns, error visible, save bar; inputUnder → getByLabelText

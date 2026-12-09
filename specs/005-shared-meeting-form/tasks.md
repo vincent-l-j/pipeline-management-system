@@ -27,18 +27,18 @@ the PATCH carries the new title and the page shows it. The create tests pass unc
 
 ### Tests (write first, see them fail)
 
-- [ ] T001 [P] [US1] New `frontend/src/components/meetings/__tests__/meetingForm.test.ts` (pure, no mocks):
+- [x] T001 [P] [US1] New `frontend/src/components/meetings/__tests__/meetingForm.test.ts` (pure, no mocks):
   - `newMeetingForm()` has today's date as `YYYY-MM-DD`, read at call time (fake the clock), `platform: "teams"` and every other field `""`
   - `meetingFormFromApi` copies `title` and `meeting_date`
   - `meetingPayload` passes `title` through as is
-- [ ] T002 [US1] New `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`, set up like `MeetingCreatePage.test.tsx`: mock `services/api` with `get` and `patch` (the plan's C3 exception), stub `components/Layout`, and render inside a `MemoryRouter` at `/meetings/m1` with the route `/meetings/:meetingId`. `MeetingAttendees` and `AINoteImporter` render as they are, with their GETs answered by the mock. Tests:
+- [x] T002 [US1] New `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`, set up like `MeetingCreatePage.test.tsx`: mock `services/api` with `get` and `patch` (the plan's C3 exception), stub `components/Layout`, and render inside a `MemoryRouter` at `/meetings/m1` with the route `/meetings/:meetingId`. `MeetingAttendees` and `AINoteImporter` render as they are, with their GETs answered by the mock. Tests:
   - after "Edit Meeting", `getByLabelText("Meeting Title *")` finds the title field
   - typing a new title and pressing `{Enter}` in it sends `api.patch("/meetings/m1", …)` with the new `title`
   - after the save, the form closes and the page header shows the PATCH response's title
 
 ### Implementation
 
-- [ ] T003 [US1] New `frontend/src/components/meetings/meetingForm.ts`, modelled on `components/pitch/pitchForm.ts`:
+- [x] T003 [US1] New `frontend/src/components/meetings/meetingForm.ts`, modelled on `components/pitch/pitchForm.ts`:
   - `MeetingFormValues` with `title` and `meeting_date` for now
   - `newMeetingForm()`
   - `meetingFormFromApi(meeting)`
@@ -46,15 +46,15 @@ the PATCH carries the new title and the page shows it. The create tests pass unc
 
   Per data-model.md: "Every field is a string, so it can be bound to an input", and the payload "never includes `pitch_id`". The module comment says why it's pure.
 
-- [ ] T004 [US1] New `frontend/src/components/meetings/MeetingFormFields.tsx`, modelled on `PitchFormFields.tsx`:
+- [x] T004 [US1] New `frontend/src/components/meetings/MeetingFormFields.tsx`, modelled on `PitchFormFields.tsx`:
   - props `values`, `onChange(patch)`, `disabled`, `pitchField` (contracts/meeting-form.md)
   - renders the Meeting Title * field (`id="meeting-title"`, `required`, the create form's placeholder, `inputClass`/`labelClass` from `components/ui/formStyles`), then `pitchField`
   - header comment: no `<form>`, no submit, fetches nothing
-- [ ] T005 [US1] In `frontend/src/pages/MeetingCreatePage.tsx`:
+- [x] T005 [US1] In `frontend/src/pages/MeetingCreatePage.tsx`:
   - hold `title` and `meeting_date` through `MeetingFormValues` (the rest of the form keeps its local fields until US2–US3 move them)
   - render `<MeetingFormFields>` in place of the hand-written Title block, passing the Linked Pitch `Combobox` block as `pitchField`
   - leave the POST body unchanged in shape
-- [ ] T006 [US1] In `frontend/src/pages/MeetingDetailPage.tsx`:
+- [x] T006 [US1] In `frontend/src/pages/MeetingDetailPage.tsx`:
   - wrap the edit panel in `<form onSubmit>`, calling `preventDefault` and then saving
   - render `<MeetingFormFields>` for Title in place of the hand-written Title block
   - make Save `type="submit"` and Cancel `type="button"`
@@ -72,25 +72,25 @@ Follow-up Date and Recording Link and saving sends `null` for both.
 
 ### Tests (write first, see them fail)
 
-- [ ] T007 [P] [US2] In `frontend/src/components/meetings/__tests__/meetingForm.test.ts`:
+- [x] T007 [P] [US2] In `frontend/src/components/meetings/__tests__/meetingForm.test.ts`:
   - `meetingFormFromApi` turns `null` `summary`, `key_points`, `action_items`, `follow_up_date` and `recording_link` into `""`
   - `meetingPayload` sends each of them as `null` when it's `""`, and as the value otherwise
-- [ ] T008 [US2] In `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`:
+- [x] T008 [US2] In `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`:
   - `getByLabelText` finds Summary, Key Points, Action Items, Follow-up Date and Recording Link in the edit form, pre-filled from the meeting
   - clearing Follow-up Date and Recording Link and saving sends `follow_up_date: null, recording_link: null`
   - pressing Enter in a notes textarea adds a line instead of saving
 
 ### Implementation
 
-- [ ] T009 [US2] In `frontend/src/components/meetings/meetingForm.ts`, add the five notes fields to `MeetingFormValues`, `newMeetingForm`, `meetingFormFromApi` and `meetingPayload`, per data-model.md ("value or `null`")
-- [ ] T010 [US2] In `frontend/src/components/meetings/MeetingFormFields.tsx`, render, after where the date row will go:
+- [x] T009 [US2] In `frontend/src/components/meetings/meetingForm.ts`, add the five notes fields to `MeetingFormValues`, `newMeetingForm`, `meetingFormFromApi` and `meetingPayload`, per data-model.md ("value or `null`")
+- [x] T010 [US2] In `frontend/src/components/meetings/MeetingFormFields.tsx`, render, after where the date row will go:
   - Summary, Key Points and Action Items, with the create form's ids, labels, `rows={3}` and placeholders
   - a `grid grid-cols-1 sm:grid-cols-2 gap-4` row of Follow-up Date (`type="date"`) and Recording Link
-- [ ] T011 [US2] In `frontend/src/pages/MeetingCreatePage.tsx` and `frontend/src/pages/MeetingDetailPage.tsx`, delete the hand-written notes fields and let `MeetingFormFields` render them:
+- [x] T011 [US2] In `frontend/src/pages/MeetingCreatePage.tsx` and `frontend/src/pages/MeetingDetailPage.tsx`, delete the hand-written notes fields and let `MeetingFormFields` render them:
   - create builds its POST body as `{ ...meetingPayload(values), pitch_id, transcript_path: null }`, plus the date, time and platform it still holds locally
   - edit sends `meetingPayload(values)`
   - delete the `EditForm` interface
-- [ ] T012 [P] [US2] In `frontend/src/pages/__tests__/DetailPages.browser.test.tsx` and `frontend/src/pages/__tests__/MeetingDetailPage.desktop.browser.test.tsx`, delete the `inputUnder` helpers and their "labels name no control" comments, and find the fields with `page.getByLabelText(label)`
+- [x] T012 [P] [US2] In `frontend/src/pages/__tests__/DetailPages.browser.test.tsx` and `frontend/src/pages/__tests__/MeetingDetailPage.desktop.browser.test.tsx`, delete the `inputUnder` helpers and their "labels name no control" comments, and find the fields with `page.getByLabelText(label)`
 
 **Checkpoint**: T007, T008 pass; both browser suites pass. Commit.
 
@@ -105,28 +105,28 @@ still has its pitch search and starts on Teams.
 
 ### Tests (write first, see them fail)
 
-- [ ] T013 [P] [US3] In `frontend/src/components/meetings/__tests__/meetingForm.test.ts`:
+- [x] T013 [P] [US3] In `frontend/src/components/meetings/__tests__/meetingForm.test.ts`:
   - `meetingFormFromApi` trims `meeting_time` `"14:30:00"` to `"14:30"`, and turns a `null` time and a `null` platform into `""`
   - `meetingPayload` sends `meeting_time` and `platform` as `null` when they're `""` (research R3, R4)
-- [ ] T014 [US3] In `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`:
+- [x] T014 [US3] In `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`:
   - Date, Time and Platform are found by label and pre-filled
   - changing all three and saving sends them in the PATCH, and the details card shows the response's values
   - emptying Time sends `meeting_time: null`
   - a meeting with `platform: null` shows Platform with the "Select platform..." option selected
   - there's no combobox named "Linked Pitch *" in the edit form, and the PATCH body has no `pitch_id`
-- [ ] T015 [P] [US3] In `frontend/src/pages/__tests__/DetailPages.browser.test.tsx`, extend "the meeting edit form on a 360px screen" so Date, Time and Platform each get a column to themselves (wider than half the viewport), next to the existing Follow-up Date and Recording Link cases
+- [x] T015 [P] [US3] In `frontend/src/pages/__tests__/DetailPages.browser.test.tsx`, extend "the meeting edit form on a 360px screen" so Date, Time and Platform each get a column to themselves (wider than half the viewport), next to the existing Follow-up Date and Recording Link cases
 
 ### Implementation
 
-- [ ] T016 [US3] In `frontend/src/components/meetings/meetingForm.ts`, add `meeting_time` and `platform`, per data-model.md:
+- [x] T016 [US3] In `frontend/src/components/meetings/meetingForm.ts`, add `meeting_time` and `platform`, per data-model.md:
   - create starts on `""` and `"teams"`
   - edit trims the time to `HH:MM`
   - both are sent as "value or `null`"
-- [ ] T017 [US3] In `frontend/src/components/meetings/MeetingFormFields.tsx`:
+- [x] T017 [US3] In `frontend/src/components/meetings/MeetingFormFields.tsx`:
   - add the `platformPlaceholder` prop
   - between `pitchField` and Summary, render the create form's `grid grid-cols-1 sm:grid-cols-3 gap-4` row: Date * (`required`), Time, and `OptionSelect` with the `PLATFORMS` list moved here from the create page and `placeholder={platformPlaceholder}`
-- [ ] T018 [US3] In `frontend/src/pages/MeetingCreatePage.tsx`, delete the hand-written date, time and platform row and the local `MeetingForm` interface. The form state is now `MeetingFormValues` plus `pitch_id`, and no `platformPlaceholder` is passed.
-- [ ] T019 [US3] In `frontend/src/pages/MeetingDetailPage.tsx`:
+- [x] T018 [US3] In `frontend/src/pages/MeetingCreatePage.tsx`, delete the hand-written date, time and platform row and the local `MeetingForm` interface. The form state is now `MeetingFormValues` plus `pitch_id`, and no `platformPlaceholder` is passed.
+- [x] T019 [US3] In `frontend/src/pages/MeetingDetailPage.tsx`:
   - pass `platformPlaceholder="Select platform..."`
   - pre-fill with `meetingFormFromApi(meeting)`
   - set the meeting from the PATCH response, so the header and details card update
@@ -142,21 +142,21 @@ the editor's changes. At 360px the reason and Save are both on screen without sc
 
 ### Tests (write first, see them fail)
 
-- [ ] T020 [US4] In `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`, mirroring "announces a failed save to assistive technology" in `MeetingCreatePage.test.tsx`:
+- [x] T020 [US4] In `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`, mirroring "announces a failed save to assistive technology" in `MeetingCreatePage.test.tsx`:
   - a PATCH rejected with `{ response: { status: 422, data: { detail: "Bad date" } } }` puts "Bad date" in `getByRole("alert")`
   - the form stays open with the changed values
   - a list `detail` renders as text, not a crash
   - saving again successfully removes the alert
   - Cancel closes the form and drops the alert
   - Save is disabled while the PATCH is pending
-- [ ] T021 [P] [US4] In `frontend/src/pages/__tests__/DetailPages.browser.test.tsx`, under the 360px meeting edit form, mirroring `MeetingCreatePage.browser.test.tsx`:
+- [x] T021 [P] [US4] In `frontend/src/pages/__tests__/DetailPages.browser.test.tsx`, under the 360px meeting edit form, mirroring `MeetingCreatePage.browser.test.tsx`:
   - the save bar's Save button is inside the viewport before any scrolling
   - after a rejected save, scrolled to the bottom, the alert is inside the viewport
   - the save bar isn't printed
 
 ### Implementation
 
-- [ ] T022 [US4] In `frontend/src/pages/MeetingDetailPage.tsx`:
+- [x] T022 [US4] In `frontend/src/pages/MeetingDetailPage.tsx`:
   - add `useFormError` and put `<FormError error={error} />` as the form's first child
   - in the catch, call `setError(apiErrorMessage(err, "Failed to save meeting"))` (research R6) in place of `console.error`
   - clear the error on submit and on Cancel
@@ -173,8 +173,8 @@ the editor's changes. At 360px the reason and Save are both on screen without sc
 
 ### Tests (should pass at once; they pin behaviour)
 
-- [ ] T023 [P] [US5] In `frontend/src/pages/__tests__/DetailPages.browser.test.tsx`, add to the 360px meeting edit form: the page doesn't scroll sideways (`document.documentElement.scrollWidth <= window.innerWidth`) with the edit form open, and Meeting Title, Summary, Key Points and Action Items are wider than half the viewport
-- [ ] T024 [P] [US5] In `frontend/src/pages/__tests__/MeetingCreatePage.desktop.browser.test.tsx`, confirm it still asserts Date, Time and Platform on one row and Follow-up Date and Recording Link on one row. Add any of those assertions that are missing.
+- [x] T023 [P] [US5] In `frontend/src/pages/__tests__/DetailPages.browser.test.tsx`, add to the 360px meeting edit form: the page doesn't scroll sideways (`document.documentElement.scrollWidth <= window.innerWidth`) with the edit form open, and Meeting Title, Summary, Key Points and Action Items are wider than half the viewport
+- [x] T024 [P] [US5] In `frontend/src/pages/__tests__/MeetingCreatePage.desktop.browser.test.tsx`, confirm it still asserts Date, Time and Platform on one row and Follow-up Date and Recording Link on one row. Add any of those assertions that are missing.
 
 **Checkpoint**: T023, T024 pass; `MeetingCreatePage.browser.test.tsx` passes unchanged. Commit (tests only).
 
@@ -188,23 +188,23 @@ on the create form shows a retry.
 
 ### Tests (write first, see them fail)
 
-- [ ] T025 [US6] In `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`:
+- [x] T025 [US6] In `frontend/src/pages/__tests__/MeetingDetailPage.test.tsx`:
   - a rejected meeting GET shows "We couldn't load this meeting." and a "Try again" button; pressing it, with the next GET resolving, shows the meeting
   - a GET rejected with `status: 404` shows "Meeting not found." and a "Back to Meetings" link to `/meetings`, and doesn't navigate away
   - the GET is called with `{ timeout: REQUEST_TIMEOUT_MS }`, and so is the PATCH
-- [ ] T026 [US6] In `frontend/src/pages/__tests__/MeetingCreatePage.test.tsx`:
+- [x] T026 [US6] In `frontend/src/pages/__tests__/MeetingCreatePage.test.tsx`:
   - a rejected `GET /pitches` shows "We couldn't load the pitches." under the pitch field, with a "Try again" button that refetches and then offers the pitches
   - the GET is called with `{ timeout: REQUEST_TIMEOUT_MS }`
 
 ### Implementation
 
-- [ ] T027 [US6] Move `REQUEST_TIMEOUT_MS = 15_000` from `frontend/src/pages/PipelinePage.tsx` to a named export of `frontend/src/services/api.ts`, and import it in `PipelinePage.tsx`. `PipelinePage.test.tsx` passes unchanged.
-- [ ] T028 [US6] In `frontend/src/pages/MeetingDetailPage.tsx`:
+- [x] T027 [US6] Move `REQUEST_TIMEOUT_MS = 15_000` from `frontend/src/pages/PipelinePage.tsx` to a named export of a new `frontend/src/services/requestTimeout.ts` (not `services/api.ts`: page tests replace that module with a factory mock, which would lack the export — research R7), and import it in `PipelinePage.tsx`. `PipelinePage.test.tsx` passes unchanged.
+- [x] T028 [US6] In `frontend/src/pages/MeetingDetailPage.tsx`:
   - replace the load effect with a `load` callback with `loading`, `failed` and `notFound` states
   - pass `{ timeout: REQUEST_TIMEOUT_MS }` on the GET and the PATCH
   - render the failure and 404 states with the pipeline page's error-card markup and copy pattern
   - stop navigating to `/meetings` when the load fails
-- [ ] T029 [US6] In `frontend/src/pages/MeetingCreatePage.tsx`:
+- [x] T029 [US6] In `frontend/src/pages/MeetingCreatePage.tsx`:
   - make the pitch fetch a `load` callback with a `failed` state and `{ timeout: REQUEST_TIMEOUT_MS }`
   - on failure, render the message and a `type="button"` "Try again" inside the `pitchField` block, under the `Combobox`
   - replace the "Silently handle" catch
@@ -213,11 +213,11 @@ on the create form shows a retry.
 
 ## Phase 9: Polish
 
-- [ ] T030 [P] In `docs/best-practices/frontend-react.md`:
+- [x] T030 [P] In `docs/best-practices/frontend-react.md`:
   - where `PitchFormFields` is named as the shared-fields example, name `MeetingFormFields` beside it
   - add a `MeetingFormFields` row to the manual-checks table only if a check exists that the browser suites can't reach; otherwise leave the table as it is
-- [ ] T031 Remove the now-unused local `inputClass`/`labelClass` constants from `frontend/src/pages/MeetingCreatePage.tsx` and `frontend/src/pages/MeetingDetailPage.tsx`, along with any now-unused imports. Fold this into the story commit that empties them, if that's possible.
-- [ ] T032 Run `npm run lint`, `npm run typecheck`, `npm run format:check`, `cd frontend && npm test` and `npm run test:browser`. Then drive the app per `quickstart.md` at 360 and 1280 wide.
+- [x] T031 Remove the now-unused local `inputClass`/`labelClass` constants from `frontend/src/pages/MeetingCreatePage.tsx` and `frontend/src/pages/MeetingDetailPage.tsx`, along with any now-unused imports. Fold this into the story commit that empties them, if that's possible.
+- [x] T032 Run `npm run lint`, `npm run typecheck`, `npm run format:check`, `cd frontend && npm test` and `npm run test:browser`. Then drive the app per `quickstart.md` at 360 and 1280 wide.
 
 ## Dependencies
 
@@ -236,6 +236,15 @@ on the create form shows a retry.
 
 ## Implementation Strategy
 
-One PR on `005-shared-meeting-form`: a first commit with the spec artifacts, then one commit
-per story in order. US1 alone is a working MVP, with the shared seam and a real edit form.
+The tasks are grouped by story, but the commits converge first and refactor last, so
+behaviour changes and the extraction land apart. After the spec artifacts:
+
+1. A fix that makes the edit form a real `<form>` with the logging form's fields, labels and
+   ids (US1, US2).
+2. The feature: date, time and platform on the edit form (US3).
+3. A fix for refused saves and the pinned save bar (US4), then the layout pins (US5).
+4. A fix for load failures (US6).
+5. The refactor onto `MeetingFormFields` and `meetingForm.ts`, once both forms behave the
+   same, with every page test passing untouched.
+
 After deploy, check the plan's C6 signal.

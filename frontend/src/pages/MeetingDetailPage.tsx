@@ -10,21 +10,17 @@ import PageHeader from "../components/PageHeader";
 import MeetingAttendees from "../components/meetings/MeetingAttendees";
 import AINoteImporter from "../components/meetings/AINoteImporter";
 import type { ParsedNotes } from "../components/meetings/AINoteImporter";
-import OptionSelect, { type SelectOption } from "../components/ui/OptionSelect";
+import MeetingFormFields from "../components/meetings/MeetingFormFields";
+import {
+  type MeetingFormValues,
+  meetingFormFromApi,
+  meetingPayload,
+} from "../components/meetings/meetingForm";
 import SaveBar from "../components/ui/SaveBar";
 import FormError, { useFormError } from "../components/ui/FormError";
-import { inputClass, labelClass } from "../components/ui/formStyles";
 import api from "../services/api";
 import { apiErrorMessage } from "../services/apiError";
 import { REQUEST_TIMEOUT_MS } from "../services/requestTimeout";
-
-const PLATFORMS: readonly SelectOption[] = [
-  { value: "teams", label: "Microsoft Teams" },
-  { value: "zoom", label: "Zoom" },
-  { value: "in_person", label: "In Person" },
-  { value: "phone", label: "Phone" },
-  { value: "other", label: "Other" },
-];
 
 const PLATFORM_LABELS: Record<string, string> = {
   teams: "Microsoft Teams",
@@ -51,18 +47,6 @@ interface Meeting {
   created_at: string;
 }
 
-interface EditForm {
-  title: string;
-  meeting_date: string;
-  meeting_time: string;
-  platform: string;
-  summary: string;
-  key_points: string;
-  action_items: string;
-  follow_up_date: string;
-  recording_link: string;
-}
-
 function MeetingDetailPage(): React.JSX.Element {
   const { meetingId } = useParams<{ meetingId: string }>();
   const navigate = useNavigate();
@@ -71,7 +55,9 @@ function MeetingDetailPage(): React.JSX.Element {
   const [failed, setFailed] = useState<boolean>(false);
   const [notFound, setNotFound] = useState<boolean>(false);
   const [editing, setEditing] = useState<boolean>(false);
-  const [editForm, setEditForm] = useState<EditForm>({} as EditForm);
+  const [values, setValues] = useState<MeetingFormValues>(
+    {} as MeetingFormValues,
+  );
   const [saving, setSaving] = useState<boolean>(false);
   const [error, setError] = useFormError();
 
@@ -102,18 +88,7 @@ function MeetingDetailPage(): React.JSX.Element {
 
   function startEditing(): void {
     if (!meeting) return;
-    setEditForm({
-      title: meeting.title,
-      meeting_date: meeting.meeting_date,
-      // The API stores seconds; the time input edits to the minute.
-      meeting_time: meeting.meeting_time?.slice(0, 5) ?? "",
-      platform: meeting.platform ?? "",
-      summary: meeting.summary ?? "",
-      key_points: meeting.key_points ?? "",
-      action_items: meeting.action_items ?? "",
-      follow_up_date: meeting.follow_up_date ?? "",
-      recording_link: meeting.recording_link ?? "",
-    });
+    setValues(meetingFormFromApi(meeting));
     setEditing(true);
   }
 
@@ -123,19 +98,9 @@ function MeetingDetailPage(): React.JSX.Element {
     setSaving(true);
     setError(null);
     try {
-      const payload = {
-        ...editForm,
-        meeting_time: editForm.meeting_time || null,
-        platform: editForm.platform || null,
-        summary: editForm.summary || null,
-        key_points: editForm.key_points || null,
-        action_items: editForm.action_items || null,
-        follow_up_date: editForm.follow_up_date || null,
-        recording_link: editForm.recording_link || null,
-      };
       const { data } = await api.patch<Meeting>(
         `/meetings/${meetingId}`,
-        payload,
+        meetingPayload(values),
         { timeout: REQUEST_TIMEOUT_MS },
       );
       setMeeting(data);
@@ -148,16 +113,12 @@ function MeetingDetailPage(): React.JSX.Element {
 
   function handleNoteImport(parsed: ParsedNotes): void {
     if (!meeting) return;
-    setEditForm({
-      title: meeting.title,
-      meeting_date: meeting.meeting_date,
-      meeting_time: meeting.meeting_time?.slice(0, 5) ?? "",
-      platform: meeting.platform ?? "",
+    setValues({
+      ...meetingFormFromApi(meeting),
       summary: parsed.summary,
       key_points: parsed.key_points?.join("\n") ?? "",
       action_items: parsed.action_items?.join("\n") ?? "",
       follow_up_date: parsed.follow_up_date ?? "",
-      recording_link: meeting.recording_link ?? "",
     });
     setEditing(true);
   }
@@ -247,182 +208,14 @@ function MeetingDetailPage(): React.JSX.Element {
                 Edit Meeting Details
               </h2>
 
-              <div>
-                <label htmlFor="meeting-title" className={labelClass}>
-                  Meeting Title *
-                </label>
-                <input
-                  id="meeting-title"
-                  type="text"
-                  required
-                  disabled={saving}
-                  value={editForm.title}
-                  onChange={(e) => {
-                    setEditForm((prev) => ({ ...prev, title: e.target.value }));
-                  }}
-                  placeholder="e.g. Discovery call with AgriTech Co"
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label htmlFor="meeting-date" className={labelClass}>
-                    Date *
-                  </label>
-                  <input
-                    id="meeting-date"
-                    type="date"
-                    required
-                    disabled={saving}
-                    value={editForm.meeting_date}
-                    onChange={(e) => {
-                      setEditForm((prev) => ({
-                        ...prev,
-                        meeting_date: e.target.value,
-                      }));
-                    }}
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="meeting-time" className={labelClass}>
-                    Time
-                  </label>
-                  <input
-                    id="meeting-time"
-                    type="time"
-                    disabled={saving}
-                    value={editForm.meeting_time}
-                    onChange={(e) => {
-                      setEditForm((prev) => ({
-                        ...prev,
-                        meeting_time: e.target.value,
-                      }));
-                    }}
-                    className={inputClass}
-                  />
-                </div>
-                {/* A blank option, so a meeting recorded without a platform
-                    shows none chosen rather than the first one. */}
-                <OptionSelect
-                  id="meeting-platform"
-                  label="Platform"
-                  disabled={saving}
-                  value={editForm.platform}
-                  options={PLATFORMS}
-                  placeholder="Select platform..."
-                  onChange={(platform) => {
-                    setEditForm((prev) => ({ ...prev, platform }));
-                  }}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="meeting-summary" className={labelClass}>
-                  Summary
-                </label>
-                <textarea
-                  id="meeting-summary"
-                  rows={3}
-                  disabled={saving}
-                  value={editForm.summary}
-                  onChange={(e) => {
-                    setEditForm((prev) => ({
-                      ...prev,
-                      summary: e.target.value,
-                    }));
-                  }}
-                  placeholder="Brief summary of the meeting..."
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="meeting-key-points" className={labelClass}>
-                  Key Points
-                </label>
-                <textarea
-                  id="meeting-key-points"
-                  rows={3}
-                  disabled={saving}
-                  value={editForm.key_points}
-                  onChange={(e) => {
-                    setEditForm((prev) => ({
-                      ...prev,
-                      key_points: e.target.value,
-                    }));
-                  }}
-                  placeholder="Main discussion points (one per line)..."
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="meeting-action-items" className={labelClass}>
-                  Action Items
-                </label>
-                <textarea
-                  id="meeting-action-items"
-                  rows={3}
-                  disabled={saving}
-                  value={editForm.action_items}
-                  onChange={(e) => {
-                    setEditForm((prev) => ({
-                      ...prev,
-                      action_items: e.target.value,
-                    }));
-                  }}
-                  placeholder="Next steps and tasks (one per line)..."
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="meeting-follow-up-date"
-                    className={labelClass}
-                  >
-                    Follow-up Date
-                  </label>
-                  <input
-                    id="meeting-follow-up-date"
-                    type="date"
-                    disabled={saving}
-                    value={editForm.follow_up_date}
-                    onChange={(e) => {
-                      setEditForm((prev) => ({
-                        ...prev,
-                        follow_up_date: e.target.value,
-                      }));
-                    }}
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="meeting-recording-link"
-                    className={labelClass}
-                  >
-                    Recording Link
-                  </label>
-                  <input
-                    id="meeting-recording-link"
-                    type="text"
-                    disabled={saving}
-                    value={editForm.recording_link}
-                    onChange={(e) => {
-                      setEditForm((prev) => ({
-                        ...prev,
-                        recording_link: e.target.value,
-                      }));
-                    }}
-                    placeholder="URL to recording..."
-                    className={inputClass}
-                  />
-                </div>
-              </div>
+              <MeetingFormFields
+                values={values}
+                onChange={(patch) => {
+                  setValues((prev) => ({ ...prev, ...patch }));
+                }}
+                disabled={saving}
+                platformPlaceholder="Select platform..."
+              />
 
               <SaveBar>
                 <button

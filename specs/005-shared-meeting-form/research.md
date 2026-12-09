@@ -78,8 +78,11 @@ save meeting")` from `services/apiError.ts`.
 
 ## R7. Timeouts and retry (A5)
 
-- **Decision**: Move `REQUEST_TIMEOUT_MS = 15_000` from `PipelinePage.tsx` to an export of
-  `services/api.ts`. Pass it as `{ timeout }` on the meeting load, the create page's pitch
+- **Decision**: Move `REQUEST_TIMEOUT_MS = 15_000` from `PipelinePage.tsx` to its own module,
+  `services/requestTimeout.ts`, rather than into `services/api.ts`: every page test replaces
+  `services/api` with a factory mock, and vitest throws on an export the factory leaves out, so
+  a constant there would break each of those tests. Its own module stays unmocked, and tests
+  import the real value. Pass it as `{ timeout }` on the meeting load, the create page's pitch
   list and the PATCH.
   - The meeting page's load becomes a `load` callback, with `loading`, `failed` and
     `notFound` states.

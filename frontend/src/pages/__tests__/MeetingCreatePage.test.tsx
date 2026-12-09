@@ -104,6 +104,32 @@ describe("MeetingCreatePage", () => {
     );
   });
 
+  it("logs notes left empty as absent rather than blank", async () => {
+    const user = userEvent.setup();
+    apiMocks.post.mockResolvedValue({ data: { id: "m1" } });
+    await renderPage();
+    await user.type(
+      screen.getByRole("textbox", { name: "Meeting Title *" }),
+      "Discovery call",
+    );
+    await user.type(
+      screen.getByRole("combobox", { name: "Linked Pitch *" }),
+      "soil",
+    );
+    await user.click(screen.getByRole("option", { name: "Soil Sensors" }));
+
+    await user.click(screen.getByRole("button", { name: "Save Meeting" }));
+
+    expect(apiMocks.post.mock).toHaveBeenCalledWith(
+      "/meetings",
+      expect.objectContaining({
+        summary: null,
+        key_points: null,
+        action_items: null,
+      }),
+    );
+  });
+
   it("does not log a meeting whose pitch was typed but never chosen", async () => {
     const user = userEvent.setup();
     await renderPage();

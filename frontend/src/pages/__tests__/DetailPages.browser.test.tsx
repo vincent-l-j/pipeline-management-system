@@ -166,16 +166,6 @@ describe("detail pages on a 360px screen", () => {
   );
 });
 
-/** The input in a label's cell: the edit form's labels name no control. */
-function inputUnder(label: string): HTMLInputElement {
-  const input = page
-    .getByText(label, { exact: true })
-    .element()
-    .parentElement?.querySelector("input");
-  if (!input) throw new Error(`no input under ${label}`);
-  return input;
-}
-
 describe("the meeting edit form on a 360px screen", () => {
   // Wider than half the viewport is what a field cannot be while a second
   // column sits beside it, which is the squeeze the collapse exists to undo.
@@ -190,9 +180,9 @@ describe("the meeting edit form on a 360px screen", () => {
       );
       await userEvent.click(page.getByRole("button", { name: "Edit Meeting" }));
 
-      expect(inputUnder(label).getBoundingClientRect().width).toBeGreaterThan(
-        window.innerWidth / 2,
-      );
+      expect(
+        page.getByLabelText(label).element().getBoundingClientRect().width,
+      ).toBeGreaterThan(window.innerWidth / 2);
     },
   );
 });

@@ -70,15 +70,8 @@ async function editMeeting() {
   await userEvent.click(page.getByRole("button", { name: "Edit Meeting" }));
 }
 
-/** The input in a label's cell: the edit form's labels name no control. */
-function inputUnder(label: string): DOMRect {
-  const input = page
-    .getByText(label, { exact: true })
-    .element()
-    .parentElement?.querySelector("input");
-  if (!input) throw new Error(`no input under ${label}`);
-  return input.getBoundingClientRect();
-}
+const rect = (label: string): DOMRect =>
+  page.getByLabelText(label).element().getBoundingClientRect();
 
 describe("the meeting edit form above the sm breakpoint", () => {
   it("runs at a width the second column applies at", () => {
@@ -88,8 +81,8 @@ describe("the meeting edit form above the sm breakpoint", () => {
   it("puts Follow-up Date and Recording Link on one row", async () => {
     await editMeeting();
 
-    const first = inputUnder("Follow-up Date");
-    const second = inputUnder("Recording Link");
+    const first = rect("Follow-up Date");
+    const second = rect("Recording Link");
 
     expect(second.top).toBe(first.top);
     expect(second.left).toBeGreaterThanOrEqual(first.right);

@@ -3,7 +3,7 @@
  * Shows meeting info, attendees, and provides the AI notetaker import.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import PageHeader from "../components/PageHeader";
@@ -84,12 +84,16 @@ function MeetingDetailPage(): React.JSX.Element {
     setEditing(true);
   }
 
-  async function saveEdits(): Promise<void> {
+  async function saveEdits(e: FormEvent<HTMLFormElement>): Promise<void> {
+    e.preventDefault();
     if (!meetingId) return;
     setSaving(true);
     try {
       const payload = {
         ...editForm,
+        summary: editForm.summary || null,
+        key_points: editForm.key_points || null,
+        action_items: editForm.action_items || null,
         follow_up_date: editForm.follow_up_date || null,
         recording_link: editForm.recording_link || null,
       };
@@ -168,27 +172,40 @@ function MeetingDetailPage(): React.JSX.Element {
         <div className="lg:col-span-2 space-y-6">
           {editing ? (
             /* Edit mode */
-            <div className="bg-white rounded-xl border border-navy-100 p-6 space-y-4">
+            <form
+              onSubmit={(e) => {
+                void saveEdits(e);
+              }}
+              className="bg-white rounded-xl border border-navy-100 p-6 space-y-4"
+            >
               <h2 className="text-lg font-semibold text-navy-900">
                 Edit Meeting Details
               </h2>
 
               <div>
-                <label className={labelClass}>Title</label>
+                <label htmlFor="meeting-title" className={labelClass}>
+                  Meeting Title *
+                </label>
                 <input
+                  id="meeting-title"
                   type="text"
+                  required
                   value={editForm.title}
                   onChange={(e) => {
                     setEditForm((prev) => ({ ...prev, title: e.target.value }));
                   }}
+                  placeholder="e.g. Discovery call with AgriTech Co"
                   className={inputClass}
                 />
               </div>
 
               <div>
-                <label className={labelClass}>Summary</label>
+                <label htmlFor="meeting-summary" className={labelClass}>
+                  Summary
+                </label>
                 <textarea
-                  rows={4}
+                  id="meeting-summary"
+                  rows={3}
                   value={editForm.summary}
                   onChange={(e) => {
                     setEditForm((prev) => ({
@@ -196,14 +213,18 @@ function MeetingDetailPage(): React.JSX.Element {
                       summary: e.target.value,
                     }));
                   }}
+                  placeholder="Brief summary of the meeting..."
                   className={inputClass}
                 />
               </div>
 
               <div>
-                <label className={labelClass}>Key Points</label>
+                <label htmlFor="meeting-key-points" className={labelClass}>
+                  Key Points
+                </label>
                 <textarea
-                  rows={4}
+                  id="meeting-key-points"
+                  rows={3}
                   value={editForm.key_points}
                   onChange={(e) => {
                     setEditForm((prev) => ({
@@ -211,15 +232,18 @@ function MeetingDetailPage(): React.JSX.Element {
                       key_points: e.target.value,
                     }));
                   }}
-                  placeholder="One point per line..."
+                  placeholder="Main discussion points (one per line)..."
                   className={inputClass}
                 />
               </div>
 
               <div>
-                <label className={labelClass}>Action Items</label>
+                <label htmlFor="meeting-action-items" className={labelClass}>
+                  Action Items
+                </label>
                 <textarea
-                  rows={4}
+                  id="meeting-action-items"
+                  rows={3}
                   value={editForm.action_items}
                   onChange={(e) => {
                     setEditForm((prev) => ({
@@ -227,15 +251,21 @@ function MeetingDetailPage(): React.JSX.Element {
                       action_items: e.target.value,
                     }));
                   }}
-                  placeholder="One item per line..."
+                  placeholder="Next steps and tasks (one per line)..."
                   className={inputClass}
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={labelClass}>Follow-up Date</label>
+                  <label
+                    htmlFor="meeting-follow-up-date"
+                    className={labelClass}
+                  >
+                    Follow-up Date
+                  </label>
                   <input
+                    id="meeting-follow-up-date"
                     type="date"
                     value={editForm.follow_up_date}
                     onChange={(e) => {
@@ -248,8 +278,14 @@ function MeetingDetailPage(): React.JSX.Element {
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Recording Link</label>
+                  <label
+                    htmlFor="meeting-recording-link"
+                    className={labelClass}
+                  >
+                    Recording Link
+                  </label>
                   <input
+                    id="meeting-recording-link"
                     type="text"
                     value={editForm.recording_link}
                     onChange={(e) => {
@@ -258,6 +294,7 @@ function MeetingDetailPage(): React.JSX.Element {
                         recording_link: e.target.value,
                       }));
                     }}
+                    placeholder="URL to recording..."
                     className={inputClass}
                   />
                 </div>
@@ -265,15 +302,14 @@ function MeetingDetailPage(): React.JSX.Element {
 
               <div className="flex gap-3 pt-2">
                 <button
-                  onClick={() => {
-                    void saveEdits();
-                  }}
+                  type="submit"
                   disabled={saving}
                   className="bg-navy-900 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-navy-800 transition-colors disabled:opacity-50"
                 >
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setEditing(false);
                   }}
@@ -282,7 +318,7 @@ function MeetingDetailPage(): React.JSX.Element {
                   Cancel
                 </button>
               </div>
-            </div>
+            </form>
           ) : (
             /* View mode */
             <>

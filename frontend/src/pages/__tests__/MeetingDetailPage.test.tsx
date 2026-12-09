@@ -1,0 +1,184 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import MeetingDetailPage from "../MeetingDetailPage";
+import { createApiMocks } from "../../test/mocks/api";
+
+vi.mock("../../services/api", () => ({
+  default: { get: vi.fn(), patch: vi.fn() },
+}));
+
+const apiMocks = createApiMocks();
+
+vi.mock("../../components/Layout", () => ({
+  default: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+}));
+
+const mockUser = { id: "u1", display_name: "Alice Admin", role: "admin" };
+vi.mock("../../contexts/AuthContext", () => ({
+  useAuth: () => ({ user: mockUser, logout: vi.fn() }),
+}));
+
+const MEETING = {
+  id: "m1",
+  title: "Discovery call",
+  meeting_date: "2026-05-20",
+  meeting_time: "14:30:00",
+  platform: "zoom",
+  summary: "Talked soil",
+  key_points: "Sensors\nDrones",
+  action_items: "Send deck",
+  follow_up_date: "2026-06-01",
+  recording_link: "https://example.com/rec",
+  transcript_path: null,
+  ai_import_status: null,
+  pitch_id: "p1",
+  created_at: "2026-05-20T00:00:00Z",
+};
+
+const RESPONSES: Record<string, unknown> = {
+  "/meetings/m1": MEETING,
+  "/meetings/m1/attendees": [],
+  "/contacts": [],
+  "/users/directory": [],
+};
+
+beforeEach(() => {
+  apiMocks.get.mockImplementation((url: string) => {
+    const data = RESPONSES[url];
+    return data === undefined
+      ? Promise.reject(new Error(`no fixture for ${url}`))
+      : Promise.resolve({ data });
+  });
+});
+
+function renderPage() {
+  render(
+    <MemoryRouter initialEntries={["/meetings/m1"]}>
+      <Routes>
+        <Route path="/meetings/:meetingId" element={<MeetingDetailPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+/** The url and body of the one PATCH sent, leaving its request options aside. */
+function patched(): unknown[] {
+  expect(apiMocks.patch.mock).toHaveBeenCalledTimes(1);
+  return apiMocks.patch.mock.mock.calls[0].slice(0, 2);
+}
+
+async function openEditor() {
+  const user = userEvent.setup();
+  renderPage();
+  await user.click(await screen.findByRole("button", { name: "Edit Meeting" }));
+  return user;
+}
+
+describe("MeetingDetailPage's edit form", () => {
+  it("names the title field by its label", async () => {
+    await openEditor();
+
+    expect(screen.getByLabelText("Meeting Title *")).toHaveValue(
+      "Discovery call",
+    );
+  });
+
+  it("saves a changed title when Enter is pressed in it", async () => {
+    apiMocks.patch.mockResolvedValue({
+      data: { ...MEETING, title: "Kick-off" },
+    });
+    const user = await openEditor();
+    const title = screen.getByLabelText("Meeting Title *");
+
+    await user.clear(title);
+    await user.type(title, "Kick-off{Enter}");
+
+    expect(patched()).toEqual([
+      "/meetings/m1",
+      expect.objectContaining({ title: "Kick-off" }),
+    ]);
+  });
+
+  it("closes and shows the saved title once the save succeeds", async () => {
+    apiMocks.patch.mockResolvedValue({
+      data: { ...MEETING, title: "Renamed by the server" },
+    });
+    const user = await openEditor();
+
+    await user.type(screen.getByLabelText("Meeting Title *"), "{Enter}");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Renamed by the server",
+      }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.queryByLabelText("Meeting Title *"),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it.each([
+    ["Summary", "Talked soil"],
+    ["Key Points", "Sensors\nDrones"],
+    ["Action Items", "Send deck"],
+    ["Follow-up Date", "2026-06-01"],
+    ["Recording Link", "https://example.com/rec"],
+  ])(
+    "names %s by its label and fills it from the meeting",
+    async (label, value) => {
+      await openEditor();
+
+      expect(screen.getByLabelText(label)).toHaveValue(value);
+    },
+  );
+
+  it("clears an emptied follow-up date and recording link", async () => {
+    apiMocks.patch.mockResolvedValue({ data: MEETING });
+    const user = await openEditor();
+
+    await user.clear(screen.getByLabelText("Follow-up Date"));
+    await user.clear(screen.getByLabelText("Recording Link"));
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(patched()).toEqual([
+      "/meetings/m1",
+      expect.objectContaining({ follow_up_date: null, recording_link: null }),
+    ]);
+  });
+
+  it("clears emptied notes rather than storing them blank", async () => {
+    apiMocks.patch.mockResolvedValue({ data: MEETING });
+    const user = await openEditor();
+
+    await user.clear(screen.getByLabelText("Summary"));
+    await user.clear(screen.getByLabelText("Key Points"));
+    await user.clear(screen.getByLabelText("Action Items"));
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(patched()).toEqual([
+      "/meetings/m1",
+      expect.objectContaining({
+        summary: null,
+        key_points: null,
+        action_items: null,
+      }),
+    ]);
+  });
+
+  it("adds a line, rather than saving, when Enter is pressed in the notes", async () => {
+    const user = await openEditor();
+    const summary = screen.getByLabelText("Summary");
+
+    await user.type(summary, "{Enter}More");
+
+    expect(summary).toHaveValue("Talked soil\nMore");
+    expect(apiMocks.patch.mock).not.toHaveBeenCalled();
+  });
+});

@@ -94,6 +94,9 @@ export default function MeetingCreatePage(): React.JSX.Element {
     const payload = {
       ...form,
       meeting_time: form.meeting_time || null,
+      summary: form.summary || null,
+      key_points: form.key_points || null,
+      action_items: form.action_items || null,
       follow_up_date: form.follow_up_date || null,
       recording_link: form.recording_link || null,
       transcript_path: form.transcript_path || null,

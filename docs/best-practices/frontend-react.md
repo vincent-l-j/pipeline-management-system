@@ -215,8 +215,11 @@ whoever inserts the next test.
   restructured into card stacks — the print stylesheet has table-specific rules.
   A scroll container clips on **both** axes, so anything that opens out of a row
   must claim its own flow room inside the container — `TableScroll` knows nothing
-  about its content. `Combobox` does this: it renders a spacer the height of its
-  own list while that list is open.
+  about its content. `Combobox` does this: while its list is open it renders a
+  spacer the height of that list, but only when an ancestor actually clips
+  overflow. Everywhere else the list overlays what follows. A shared primitive's
+  fix for one context runs in all of them, so **assert the other half too** — the
+  layout below an open list stays put where nothing clips it.
 - **Every sideways scroller needs a print answer, not just tables.** Paper has
   no scrollbar: whatever sits past the page edge of an `overflow-x-auto` box is
   not shrunk or wrapped, it is dropped. Give the container

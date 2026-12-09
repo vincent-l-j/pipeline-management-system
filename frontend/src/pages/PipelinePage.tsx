@@ -23,9 +23,8 @@ import { moveStage } from "../components/pipeline/moveStage";
 import { MD_MIN_WIDTH_PX } from "../breakpoints";
 import { useAuth } from "../contexts/AuthContext";
 import api from "../services/api";
+import { REQUEST_TIMEOUT_MS } from "../services/requestTimeout";
 import { Pitch, User } from "../types";
-
-const REQUEST_TIMEOUT_MS = 15_000;
 
 type View = "kanban" | "list";
 

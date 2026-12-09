@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MeetingCreatePage from "../MeetingCreatePage";
 import { createApiMocks } from "../../test/mocks/api";
+import { REQUEST_TIMEOUT_MS } from "../../services/requestTimeout";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async (importOriginal) => {
@@ -195,5 +196,37 @@ describe("MeetingCreatePage", () => {
     expect(
       screen.getByRole("combobox", { name: "Linked Pitch *" }),
     ).toBeRequired();
+  });
+
+  it("says the pitches couldn't load, and offers them after a retry", async () => {
+    const user = userEvent.setup();
+    apiMocks.get.mockRejectedValue(new Error("timeout of 15000ms exceeded"));
+    render(<MeetingCreatePage />);
+
+    expect(
+      await screen.findByText("We couldn't load the pitches."),
+    ).toBeInTheDocument();
+    setupGet();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => {
+      expect(
+        screen.queryByText("We couldn't load the pitches."),
+      ).not.toBeInTheDocument();
+    });
+    await user.click(screen.getByRole("combobox", { name: "Linked Pitch *" }));
+
+    expect(
+      within(screen.getByRole("listbox"))
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Solar Pitch", "Soil Sensors"]);
+  });
+
+  it("gives up on the pitches after the request timeout", async () => {
+    await renderPage();
+
+    expect(apiMocks.get.mock).toHaveBeenCalledWith("/pitches", {
+      timeout: REQUEST_TIMEOUT_MS,
+    });
   });
 });

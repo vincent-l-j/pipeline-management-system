@@ -173,22 +173,35 @@ describe("detail pages on a 360px screen", () => {
 describe("the meeting edit form on a 360px screen", () => {
   // Wider than half the viewport is what a field cannot be while a second
   // column sits beside it, which is the squeeze the collapse exists to undo.
-  it.each(["Date *", "Time", "Platform", "Follow-up Date", "Recording Link"])(
-    "gives %s a column to itself",
-    async (label) => {
-      await show(
-        "/meetings/m1",
-        "/meetings/:meetingId",
-        <MeetingDetailPage />,
-        MEETING.title,
-      );
-      await userEvent.click(page.getByRole("button", { name: "Edit Meeting" }));
+  it.each([
+    "Meeting Title *",
+    "Date *",
+    "Time",
+    "Platform",
+    "Summary",
+    "Key Points",
+    "Action Items",
+    "Follow-up Date",
+    "Recording Link",
+  ])("gives %s a column to itself", async (label) => {
+    await show(
+      "/meetings/m1",
+      "/meetings/:meetingId",
+      <MeetingDetailPage />,
+      MEETING.title,
+    );
+    await userEvent.click(page.getByRole("button", { name: "Edit Meeting" }));
 
-      expect(
-        page.getByLabelText(label).element().getBoundingClientRect().width,
-      ).toBeGreaterThan(window.innerWidth / 2);
-    },
-  );
+    expect(
+      page.getByLabelText(label).element().getBoundingClientRect().width,
+    ).toBeGreaterThan(window.innerWidth / 2);
+  });
+
+  it("does not scroll sideways with the form open", async () => {
+    await editMeeting();
+
+    expect(viewportOverflow()).toBeLessThanOrEqual(0);
+  });
 
   it("shows the save action before the form has been scrolled at all", async () => {
     await editMeeting();

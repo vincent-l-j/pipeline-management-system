@@ -82,30 +82,26 @@ export default function ContactPicker({
       )}
 
       {!disabled && (
-        <>
-          <label className="sr-only" htmlFor={id}>
-            Add contact
-          </label>
-          <Combobox
-            id={id}
-            options={available.map((contact) => ({
-              value: contact.id,
-              label: contactLabel(contact),
-            }))}
-            // Held at "" so the box never displays a "current" contact: there
-            // isn't one, only a set.
-            value=""
-            onChange={(contactId) => {
-              onChange([...value, contactId]);
-            }}
-            onCreate={onCreate}
-            createLabel={(query) =>
-              query ? `Add "${query}" as a new contact` : "Add a new contact"
-            }
-            placeholder="Search contacts..."
-            className="w-full border border-navy-200 rounded-lg px-3 py-2 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-300"
-          />
-        </>
+        <Combobox
+          id={id}
+          ariaLabel="Add contact"
+          options={available.map((contact) => ({
+            value: contact.id,
+            label: contactLabel(contact),
+          }))}
+          // Held at "" so the box never displays a "current" contact: there
+          // isn't one, only a set.
+          value=""
+          onChange={(contactId) => {
+            onChange([...value, contactId]);
+          }}
+          onCreate={onCreate}
+          createLabel={(query) =>
+            query ? `Add "${query}" as a new contact` : "Add a new contact"
+          }
+          placeholder="Search contacts..."
+          className="w-full border border-navy-200 rounded-lg px-3 py-2 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-300"
+        />
       )}
     </div>
   );

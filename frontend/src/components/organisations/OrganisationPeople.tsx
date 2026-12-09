@@ -120,11 +120,9 @@ export default function OrganisationPeople({
 
       {canEdit && (
         <div className="max-w-sm">
-          <label className="sr-only" htmlFor={`add-person-${organisation.id}`}>
-            Add person
-          </label>
           <Combobox
             id={`add-person-${organisation.id}`}
+            ariaLabel="Add person"
             options={elsewhere.map((contact) => ({
               value: contact.id,
               label: contactLabel(contact),

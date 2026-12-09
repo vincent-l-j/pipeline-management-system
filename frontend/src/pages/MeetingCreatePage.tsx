@@ -4,12 +4,19 @@
  * and optionally summary/key points/action items/follow-up.
  */
 
-import { useState, useEffect, ChangeEvent, FormEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  ChangeEvent,
+  FormEvent,
+} from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AxiosError } from "axios";
 import Layout from "../components/Layout";
 import PageHeader from "../components/PageHeader";
 import api from "../services/api";
+import { REQUEST_TIMEOUT_MS } from "../services/requestTimeout";
 import OptionSelect, { type SelectOption } from "../components/ui/OptionSelect";
 import Combobox from "../components/ui/Combobox";
 import SaveBar from "../components/ui/SaveBar";
@@ -54,6 +61,7 @@ export default function MeetingCreatePage(): React.JSX.Element {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [pitches, setPitches] = useState<Pitch[]>([]);
+  const [pitchesFailed, setPitchesFailed] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
   const [error, setError] = useFormError();
 
@@ -71,16 +79,19 @@ export default function MeetingCreatePage(): React.JSX.Element {
     transcript_path: "",
   });
 
-  useEffect((): void => {
+  const loadPitches = useCallback((): void => {
+    setPitchesFailed(false);
     api
-      .get<Pitch[]>("/pitches")
+      .get<Pitch[]>("/pitches", { timeout: REQUEST_TIMEOUT_MS })
       .then(({ data }) => {
         setPitches(data);
       })
       .catch(() => {
-        // Silently handle error loading pitches
+        setPitchesFailed(true);
       });
   }, []);
+
+  useEffect(loadPitches, [loadPitches]);
 
   const update = (field: keyof MeetingForm, value: string): void => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -168,6 +179,18 @@ export default function MeetingCreatePage(): React.JSX.Element {
             }}
             emptyMessage="No pitches match"
           />
+          {pitchesFailed && (
+            <p className="mt-2 text-sm text-navy-700">
+              We couldn&apos;t load the pitches.{" "}
+              <button
+                type="button"
+                onClick={loadPitches}
+                className="font-medium text-navy-900 underline hover:text-navy-700"
+              >
+                Try again
+              </button>
+            </p>
+          )}
         </div>
 
         {/* Date, Time, Platform — row */}

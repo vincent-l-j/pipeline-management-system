@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import MeetingDetailPage from "../MeetingDetailPage";
 import { createApiMocks } from "../../test/mocks/api";
+import { REQUEST_TIMEOUT_MS } from "../../services/requestTimeout";
 
 vi.mock("../../services/api", () => ({
   default: { get: vi.fn(), patch: vi.fn() },
@@ -60,6 +61,7 @@ function renderPage() {
     <MemoryRouter initialEntries={["/meetings/m1"]}>
       <Routes>
         <Route path="/meetings/:meetingId" element={<MeetingDetailPage />} />
+        <Route path="/meetings" element={<p>Meetings list</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -335,5 +337,67 @@ describe("MeetingDetailPage's edit form", () => {
 
     expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled();
     expect(screen.getByLabelText("Meeting Title *")).toBeDisabled();
+  });
+});
+
+describe("MeetingDetailPage's load", () => {
+  /** Fails the meeting's GET with `error`, leaving the rest answered. */
+  function failMeeting(error: Error) {
+    apiMocks.get.mockImplementation((url: string) =>
+      url === "/meetings/m1"
+        ? Promise.reject(error)
+        : Promise.resolve({ data: RESPONSES[url] }),
+    );
+  }
+
+  it("says the meeting couldn't load, and loads it on a retry", async () => {
+    failMeeting(new Error("timeout of 15000ms exceeded"));
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(
+      await screen.findByText("We couldn't load this meeting."),
+    ).toBeInTheDocument();
+    apiMocks.get.mockImplementation((url: string) =>
+      Promise.resolve({ data: RESPONSES[url] }),
+    );
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Discovery call" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says a missing meeting wasn't found and links back, staying put", async () => {
+    failMeeting(
+      Object.assign(new Error("Request failed with status code 404"), {
+        response: { status: 404, data: { detail: "Not found" } },
+      }),
+    );
+    renderPage();
+
+    expect(await screen.findByText("Meeting not found.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Back to Meetings" }),
+    ).toHaveAttribute("href", "/meetings");
+    expect(screen.queryByText("Meetings list")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Try again" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("gives up on the load and the save after the request timeout", async () => {
+    apiMocks.patch.mockResolvedValue({ data: MEETING });
+    const user = await openEditor();
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(apiMocks.get.mock).toHaveBeenCalledWith("/meetings/m1", {
+      timeout: REQUEST_TIMEOUT_MS,
+    });
+    expect(apiMocks.patch.mock).toHaveBeenCalledWith(
+      "/meetings/m1",
+      expect.anything(),
+      { timeout: REQUEST_TIMEOUT_MS },
+    );
   });
 });

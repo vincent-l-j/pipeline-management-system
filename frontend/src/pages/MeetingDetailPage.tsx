@@ -3,7 +3,7 @@
  * Shows meeting info, attendees, and provides the AI notetaker import.
  */
 
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import PageHeader from "../components/PageHeader";
@@ -16,6 +16,7 @@ import FormError, { useFormError } from "../components/ui/FormError";
 import { inputClass, labelClass } from "../components/ui/formStyles";
 import api from "../services/api";
 import { apiErrorMessage } from "../services/apiError";
+import { REQUEST_TIMEOUT_MS } from "../services/requestTimeout";
 
 const PLATFORMS: readonly SelectOption[] = [
   { value: "teams", label: "Microsoft Teams" },
@@ -67,26 +68,37 @@ function MeetingDetailPage(): React.JSX.Element {
   const navigate = useNavigate();
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [failed, setFailed] = useState<boolean>(false);
+  const [notFound, setNotFound] = useState<boolean>(false);
   const [editing, setEditing] = useState<boolean>(false);
   const [editForm, setEditForm] = useState<EditForm>({} as EditForm);
   const [saving, setSaving] = useState<boolean>(false);
   const [error, setError] = useFormError();
 
-  useEffect((): void => {
+  const load = useCallback((): void => {
     if (!meetingId) {
       void navigate("/meetings");
       return;
     }
+    setLoading(true);
+    setFailed(false);
+    setNotFound(false);
     api
-      .get<Meeting>(`/meetings/${meetingId}`)
+      .get<Meeting>(`/meetings/${meetingId}`, { timeout: REQUEST_TIMEOUT_MS })
       .then(({ data }) => {
         setMeeting(data);
         setLoading(false);
       })
-      .catch(() => {
-        void navigate("/meetings");
+      .catch((err: unknown) => {
+        const status = (err as { response?: { status?: number } }).response
+          ?.status;
+        if (status === 404) setNotFound(true);
+        else setFailed(true);
+        setLoading(false);
       });
   }, [meetingId, navigate]);
+
+  useEffect(load, [load]);
 
   function startEditing(): void {
     if (!meeting) return;
@@ -124,6 +136,7 @@ function MeetingDetailPage(): React.JSX.Element {
       const { data } = await api.patch<Meeting>(
         `/meetings/${meetingId}`,
         payload,
+        { timeout: REQUEST_TIMEOUT_MS },
       );
       setMeeting(data);
       setEditing(false);
@@ -157,10 +170,37 @@ function MeetingDetailPage(): React.JSX.Element {
     );
   }
 
-  if (!meeting) {
+  if (notFound) {
     return (
       <Layout>
-        <p className="text-navy-400">Meeting not found.</p>
+        <div className="bg-white rounded-xl border border-navy-100 p-6 text-center">
+          <p className="text-navy-700 mb-3">Meeting not found.</p>
+          <Link
+            to="/meetings"
+            className="inline-block border border-navy-200 text-navy-600 px-4 py-2 rounded-lg text-sm font-medium hover:border-navy-400 transition-colors"
+          >
+            Back to Meetings
+          </Link>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (failed || !meeting) {
+    return (
+      <Layout>
+        <div className="bg-white rounded-xl border border-navy-100 p-6 text-center">
+          <p className="text-navy-700 mb-3">
+            We couldn&apos;t load this meeting.
+          </p>
+          <button
+            type="button"
+            onClick={load}
+            className="bg-navy-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-navy-800 transition-colors"
+          >
+            Try again
+          </button>
+        </div>
       </Layout>
     );
   }

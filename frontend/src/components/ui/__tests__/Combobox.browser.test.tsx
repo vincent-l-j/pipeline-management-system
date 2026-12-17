@@ -169,6 +169,30 @@ describe("Combobox under touch", () => {
     expect(option.element().contains(atOption)).toBe(true);
   });
 
+  // Outside a scroll container nothing clips the list, so it overlays what
+  // follows; claiming room there makes the rest of the form lurch on every focus.
+  it("leaves the content below in place when nothing would clip the list", async () => {
+    render(
+      <div>
+        <Combobox
+          id="org"
+          ariaLabel="Organisation"
+          options={OPTIONS}
+          value=""
+          onChange={vi.fn()}
+        />
+        <p data-testid="below">Below the field</p>
+      </div>,
+    );
+    const below = page.getByTestId("below").element();
+    const before = below.getBoundingClientRect().top;
+
+    await commands.tap("#org");
+    await expect.element(listbox()).toBeInTheDocument();
+
+    expect(below.getBoundingClientRect().top).toBe(before);
+  });
+
   // Measured rather than dragged: Vitest runs the test in an iframe that CDP's
   // synthesized scroll gestures do not reach, and a plain overflow-auto div
   // fails a touch-drag there identically, so a drag would be measuring the

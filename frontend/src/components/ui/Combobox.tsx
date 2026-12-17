@@ -19,7 +19,19 @@
  *     dialog once the list is shut.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+
+/**
+ * Whether an ancestor clips its overflow. The list is absolute, so inside such
+ * a box it is cut off at the box's edge unless it claims flow room there.
+ */
+function insideClippingBox(element: HTMLElement): boolean {
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(box);
+    if (overflowX !== "visible" || overflowY !== "visible") return true;
+  }
+  return false;
+}
 
 export interface ComboboxOption {
   value: string;
@@ -68,6 +80,8 @@ export default function Combobox({
    */
   const [query, setQuery] = useState<string | null>(null);
   const [highlight, setHighlight] = useState(0);
+  const [claimsRoom, setClaimsRoom] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const listId = `${id}-listbox`;
 
   const selected = options.find((option) => option.value === value) ?? null;
@@ -88,6 +102,7 @@ export default function Combobox({
 
   function show(): void {
     if (disabled) return;
+    setClaimsRoom(rootRef.current ? insideClippingBox(rootRef.current) : false);
     setOpen(true);
     setHighlight(0);
   }
@@ -156,7 +171,7 @@ export default function Combobox({
     "w-full border border-navy-200 rounded-lg px-3 py-2 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-300 disabled:bg-navy-50 disabled:text-navy-400";
 
   return (
-    <div className="relative">
+    <div ref={rootRef} className="relative">
       <input
         id={id}
         type="text"
@@ -246,8 +261,9 @@ export default function Combobox({
           </ul>
 
           {/* The list is absolute and takes no flow room, so a scroll container
-              would clip its options away; this claims the room instead. */}
-          <div aria-hidden className="h-60" />
+              would clip its options away; this claims the room there. Anywhere
+              else the list overlays what follows, and leaves the layout alone. */}
+          {claimsRoom && <div aria-hidden className="h-60" />}
         </>
       )}
     </div>

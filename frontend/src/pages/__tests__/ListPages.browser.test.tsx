@@ -327,6 +327,22 @@ describe("editing a contact", () => {
   });
 });
 
+// The people panel puts an add-person picker inside the table's scroll
+// container, where anything absolute with no positioned ancestor escapes it.
+describe("showing an organisation's people", () => {
+  it("does not overflow the viewport", async () => {
+    await show(<OrganisationsPage />, ORGANISATION.name);
+    await userEvent.click(
+      page.getByRole("button", { name: `Show people at ${ORGANISATION.name}` }),
+    );
+    await expect
+      .element(page.getByRole("combobox", { name: "Add person" }))
+      .toBeVisible();
+
+    expect(viewportOverflow()).toBeLessThanOrEqual(0);
+  });
+});
+
 describe("adding a contact", () => {
   // Wider than half the viewport is what an input cannot be while a second
   // column sits beside it, which is the squeeze the collapse exists to undo.

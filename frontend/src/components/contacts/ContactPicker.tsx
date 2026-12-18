@@ -71,7 +71,7 @@ export default function ContactPicker({
                   onClick={() => {
                     onChange(value.filter((id) => id !== contact.id));
                   }}
-                  className="text-navy-400 hover:text-navy-700 leading-none px-0.5"
+                  className="text-navy-400 hover:text-navy-700 leading-none px-0.5 print:hidden"
                 >
                   ×
                 </button>
@@ -82,26 +82,28 @@ export default function ContactPicker({
       )}
 
       {!disabled && (
-        <Combobox
-          id={id}
-          ariaLabel="Add contact"
-          options={available.map((contact) => ({
-            value: contact.id,
-            label: contactLabel(contact),
-          }))}
-          // Held at "" so the box never displays a "current" contact: there
-          // isn't one, only a set.
-          value=""
-          onChange={(contactId) => {
-            onChange([...value, contactId]);
-          }}
-          onCreate={onCreate}
-          createLabel={(query) =>
-            query ? `Add "${query}" as a new contact` : "Add a new contact"
-          }
-          placeholder="Search contacts..."
-          className="w-full border border-navy-200 rounded-lg px-3 py-2 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-300"
-        />
+        <div className="print:hidden">
+          <Combobox
+            id={id}
+            ariaLabel="Add contact"
+            options={available.map((contact) => ({
+              value: contact.id,
+              label: contactLabel(contact),
+            }))}
+            // Held at "" so the box never displays a "current" contact: there
+            // isn't one, only a set.
+            value=""
+            onChange={(contactId) => {
+              onChange([...value, contactId]);
+            }}
+            onCreate={onCreate}
+            createLabel={(query) =>
+              query ? `Add "${query}" as a new contact` : "Add a new contact"
+            }
+            placeholder="Search contacts..."
+            className="w-full border border-navy-200 rounded-lg px-3 py-2 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-300"
+          />
+        </div>
       )}
     </div>
   );

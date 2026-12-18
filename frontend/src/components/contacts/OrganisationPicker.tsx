@@ -73,7 +73,7 @@ export default function OrganisationPicker({
                   onClick={() => {
                     onChange(value.filter((id) => id !== organisation.id));
                   }}
-                  className="text-navy-400 hover:text-navy-700 leading-none px-0.5"
+                  className="text-navy-400 hover:text-navy-700 leading-none px-0.5 print:hidden"
                 >
                   ×
                 </button>
@@ -84,28 +84,30 @@ export default function OrganisationPicker({
       )}
 
       {!disabled && (
-        <Combobox
-          id={id}
-          // Not a hidden <label>: `sr-only` is `position: absolute`, and would
-          // widen the page past the scroll container this picker sits in.
-          ariaLabel="Add organisation"
-          options={available.map((organisation) => ({
-            value: organisation.id,
-            label: organisation.name,
-          }))}
-          // Held at "" so the box never displays a "current" organisation:
-          // there isn't one, only a set.
-          value=""
-          onChange={(organisationId) => {
-            onChange([...value, organisationId]);
-          }}
-          onCreate={onCreate}
-          createLabel={(query) =>
-            query ? `Add "${query}"` : "Add a new organisation"
-          }
-          placeholder="Search organisations..."
-          className="w-full border border-navy-200 rounded-lg px-3 py-1.5 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-300"
-        />
+        <div className="print:hidden">
+          <Combobox
+            id={id}
+            // Not a hidden <label>: `sr-only` is `position: absolute`, and would
+            // widen the page past the scroll container this picker sits in.
+            ariaLabel="Add organisation"
+            options={available.map((organisation) => ({
+              value: organisation.id,
+              label: organisation.name,
+            }))}
+            // Held at "" so the box never displays a "current" organisation:
+            // there isn't one, only a set.
+            value=""
+            onChange={(organisationId) => {
+              onChange([...value, organisationId]);
+            }}
+            onCreate={onCreate}
+            createLabel={(query) =>
+              query ? `Add "${query}"` : "Add a new organisation"
+            }
+            placeholder="Search organisations..."
+            className="w-full border border-navy-200 rounded-lg px-3 py-1.5 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-300"
+          />
+        </div>
       )}
     </div>
   );

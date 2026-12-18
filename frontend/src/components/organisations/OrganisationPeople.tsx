@@ -108,7 +108,7 @@ export default function OrganisationPeople({
                       ),
                     );
                   }}
-                  className="text-xs text-red-500 hover:text-red-700 disabled:opacity-50"
+                  className="text-xs text-red-500 hover:text-red-700 disabled:opacity-50 print:hidden"
                 >
                   Remove
                 </button>
@@ -119,7 +119,7 @@ export default function OrganisationPeople({
       )}
 
       {canEdit && (
-        <div className="max-w-sm">
+        <div className="max-w-sm print:hidden">
           <Combobox
             id={`add-person-${organisation.id}`}
             ariaLabel="Add person"

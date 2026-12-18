@@ -157,7 +157,7 @@ export default function PitchCard({
           data-testid="stage-menu"
           role="menu"
           style={{ top: menuPos.y, left: menuPos.x }}
-          className="fixed z-50 min-w-[180px] bg-white rounded-lg border border-navy-200 shadow-lg py-1"
+          className="fixed z-50 min-w-[180px] bg-white rounded-lg border border-navy-200 shadow-lg py-1 print:hidden"
           onClick={(e) => {
             e.stopPropagation();
           }}

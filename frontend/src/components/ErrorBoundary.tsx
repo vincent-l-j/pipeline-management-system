@@ -112,7 +112,7 @@ export default class ErrorBoundary extends Component<
               Reference: {this.state.requestId}
             </p>
           ) : null}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 print:hidden">
             <button
               type="button"
               onClick={this.handleReload}

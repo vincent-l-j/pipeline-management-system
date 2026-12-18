@@ -224,7 +224,7 @@ export default function PitchAttachments({
                 onClick={() => {
                   void download(row);
                 }}
-                className="text-xs text-navy-600 hover:text-navy-900 font-medium"
+                className="text-xs text-navy-600 hover:text-navy-900 font-medium print:hidden"
               >
                 Download
               </button>
@@ -236,7 +236,7 @@ export default function PitchAttachments({
                     void remove(row);
                   }}
                   disabled={removing !== null}
-                  className="text-navy-300 hover:text-red-600 leading-none px-1 transition-colors disabled:opacity-50"
+                  className="text-navy-300 hover:text-red-600 leading-none px-1 transition-colors disabled:opacity-50 print:hidden"
                 >
                   ×
                 </button>

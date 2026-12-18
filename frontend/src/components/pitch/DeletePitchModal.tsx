@@ -102,7 +102,7 @@ export default function DeletePitchModal({
           </div>
         )}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 print:hidden">
           <button
             type="button"
             onClick={onCancel}

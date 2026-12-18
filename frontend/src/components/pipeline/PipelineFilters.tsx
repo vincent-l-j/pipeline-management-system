@@ -129,7 +129,7 @@ export default function PipelineFilters({
           onClick={() => {
             onChange({ sort: filters.sort });
           }}
-          className="min-h-11 md:min-h-0 text-xs text-navy-500 hover:text-navy-700 underline"
+          className="min-h-11 md:min-h-0 text-xs text-navy-500 hover:text-navy-700 underline print:hidden"
         >
           Clear filters
         </button>

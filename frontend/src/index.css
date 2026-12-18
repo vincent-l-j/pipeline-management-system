@@ -15,20 +15,19 @@
     padding: 0.5cm !important;
   }
 
-  /* Hide interactive elements */
-  .print\:hidden,
-  button,
-  select,
-  a[href] {
+  /* Controls are hidden by intent, with print:hidden where they are written:
+     a select, a toggle or a link is often the only place a value is shown. */
+  .print\:hidden {
     display: none !important;
   }
 
-  /* But show table data that happens to be in buttons/links */
-  table button,
-  table a {
-    display: inline !important;
-    color: inherit !important;
-    text-decoration: none !important;
+  /* On paper a field is its value, so drop what only an editor needs. */
+  select {
+    appearance: none;
+    background-color: transparent;
+  }
+  ::placeholder {
+    color: transparent !important;
   }
 
   /* Clean up card backgrounds for print */

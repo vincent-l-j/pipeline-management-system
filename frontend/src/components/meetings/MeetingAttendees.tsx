@@ -108,7 +108,7 @@ export default function MeetingAttendees({
             onClick={() => {
               setShowAdd(!showAdd);
             }}
-            className="text-xs text-navy-600 hover:text-navy-900 font-medium"
+            className="text-xs text-navy-600 hover:text-navy-900 font-medium print:hidden"
           >
             {showAdd ? "Cancel" : "+ Add"}
           </button>
@@ -117,7 +117,7 @@ export default function MeetingAttendees({
 
       {/* Add attendee form */}
       {showAdd && (
-        <div className="mb-4 p-3 bg-navy-50 rounded-lg space-y-2">
+        <div className="mb-4 p-3 bg-navy-50 rounded-lg space-y-2 print:hidden">
           <div className="flex gap-2">
             <button
               onClick={() => {
@@ -198,7 +198,7 @@ export default function MeetingAttendees({
                   onClick={() => {
                     void removeAttendee(a.id);
                   }}
-                  className="text-[10px] text-red-400 hover:text-red-600"
+                  className="text-[10px] text-red-400 hover:text-red-600 print:hidden"
                 >
                   Remove
                 </button>

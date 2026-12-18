@@ -317,3 +317,94 @@ describe("creating a pitch on a 360px screen", () => {
     });
   });
 });
+
+describe("printing a filled-in pitch form", () => {
+  /** Fills every field that is picked rather than typed. */
+  async function fillPickedFields() {
+    await showForm();
+    await userEvent.selectOptions(page.getByLabelText("Source"), "Website");
+    await userEvent.selectOptions(
+      page.getByLabelText("Pitch Request"),
+      "Advise",
+    );
+    await userEvent.selectOptions(
+      page.getByLabelText("Funding Pathway"),
+      "Philanthropic",
+    );
+    await userEvent.selectOptions(
+      page.getByLabelText("Rozetta Lead"),
+      LEAD.display_name,
+    );
+    await commands.tap("#pitch-organisation");
+    await tapOption(ORGANISATION_NAME);
+    await commands.tap("#pitch-contacts");
+    await tapOption(CONTACT_LABEL);
+    await commands.tap(domainChip(DOMAIN_OPTIONS[0]));
+  }
+
+  // The label is a separate element and prints either way, so a hidden field
+  // under it reads as a value nobody filled in.
+  it.each([
+    ["Source", "website"],
+    ["Pitch Request", "advise"],
+    ["Funding Pathway", "philanthropic"],
+    ["Rozetta Lead", LEAD.id],
+  ])("prints the %s chosen", async (label, value) => {
+    await fillPickedFields();
+    const field = page.getByLabelText(label);
+
+    await commands.emulateMedia("print");
+
+    expect(field.element().checkVisibility()).toBe(true);
+    await expect.element(field).toHaveValue(value);
+  });
+
+  it("prints the organisation chosen", async () => {
+    await fillPickedFields();
+    const field = page.getByRole("combobox", { name: "Organisation" });
+
+    await commands.emulateMedia("print");
+
+    expect(field.element().checkVisibility()).toBe(true);
+    await expect.element(field).toHaveValue(ORGANISATION_NAME);
+  });
+
+  // A placeholder on paper reads as a value somebody chose.
+  it("leaves an empty field blank rather than printing its placeholder", async () => {
+    await showForm();
+    const field = page
+      .getByRole("combobox", { name: "Organisation" })
+      .element();
+
+    await commands.emulateMedia("print");
+
+    expect(getComputedStyle(field, "::placeholder").color).toBe(
+      "rgba(0, 0, 0, 0)",
+    );
+  });
+
+  it("prints the contacts chosen, without the box that searches for more", async () => {
+    await fillPickedFields();
+    const chip = page.getByTestId("contact-chip").element();
+    const search = page
+      .getByRole("combobox", { name: "Add contact" })
+      .element();
+
+    await commands.emulateMedia("print");
+
+    expect(chip.checkVisibility()).toBe(true);
+    expect(search.checkVisibility()).toBe(false);
+  });
+
+  it("prints the domains chosen", async () => {
+    await fillPickedFields();
+    const chip = page
+      .getByRole("group", { name: "Domains" })
+      .getByRole("button", { name: DOMAIN_OPTIONS[0], pressed: true })
+      .element();
+
+    await commands.emulateMedia("print");
+
+    expect(chip.checkVisibility()).toBe(true);
+  });
+});

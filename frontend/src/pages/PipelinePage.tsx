@@ -209,7 +209,7 @@ export default function PipelinePage(): React.JSX.Element {
           <button
             type="button"
             onClick={toggleClosed}
-            className="mb-5 min-h-11 md:min-h-0 text-sm border border-navy-200 rounded-lg px-3 py-2 bg-white text-navy-700 hover:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-300"
+            className="mb-5 min-h-11 md:min-h-0 text-sm border border-navy-200 rounded-lg px-3 py-2 bg-white text-navy-700 hover:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-300 print:hidden"
           >
             {showClosed ? "Hide old pitches" : "Show old pitches"}
           </button>
@@ -226,7 +226,7 @@ export default function PipelinePage(): React.JSX.Element {
           <button
             type="button"
             onClick={load}
-            className="bg-navy-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-navy-800 transition-colors"
+            className="bg-navy-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-navy-800 transition-colors print:hidden"
           >
             Try again
           </button>

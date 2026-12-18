@@ -40,8 +40,10 @@ beforeEach(() => {
   );
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // Media emulation outlives the test that set it; the page is file-wide.
+  await commands.emulateMedia("screen");
   window.scrollTo(0, 0);
 });
 
@@ -207,5 +209,27 @@ describe("scoring an assessment on a 360px screen", () => {
     await expect
       .poll(() => unobscured(alert.element()))
       .toEqual({ inViewport: true, onTop: true });
+  });
+});
+
+describe("printing a filled-in assessment", () => {
+  it("prints the pitch, scores and recommendation chosen, without the form's buttons", async () => {
+    await showForm();
+    await userEvent.selectOptions(page.getByLabelText("Pitch *"), PITCH.id);
+    await commands.tap(scoreSelector(CRITERIA[0].label, 4));
+    await commands.tap('button:text-is("Proceed")');
+    const chosen = [
+      page.getByLabelText("Pitch *").element(),
+      scoreButton(CRITERIA[0].label, 4).element(),
+      page.getByRole("button", { name: "Proceed", exact: true }).element(),
+    ];
+    const submit = page
+      .getByRole("button", { name: "Submit Assessment" })
+      .element();
+
+    await commands.emulateMedia("print");
+
+    for (const field of chosen) expect(field.checkVisibility()).toBe(true);
+    expect(submit.checkVisibility()).toBe(false);
   });
 });

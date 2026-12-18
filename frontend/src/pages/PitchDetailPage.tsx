@@ -407,7 +407,7 @@ export default function PitchDetailPage(): React.JSX.Element {
                   onClick={() => {
                     setAddingContacts(true);
                   }}
-                  className="text-xs text-navy-600 hover:text-navy-900 font-medium"
+                  className="text-xs text-navy-600 hover:text-navy-900 font-medium print:hidden"
                 >
                   + Add
                 </button>
@@ -442,7 +442,7 @@ export default function PitchDetailPage(): React.JSX.Element {
                         // One at a time: two whole-set writes computed from the
                         // same starting set each restore the other's contact.
                         disabled={removingContact !== null}
-                        className="text-navy-300 hover:text-red-600 leading-none px-1 transition-colors disabled:opacity-50"
+                        className="text-navy-300 hover:text-red-600 leading-none px-1 transition-colors disabled:opacity-50 print:hidden"
                       >
                         ×
                       </button>
@@ -465,7 +465,7 @@ export default function PitchDetailPage(): React.JSX.Element {
               {canEdit && (
                 <Link
                   to={`/meetings/new?pitch_id=${pitchId}`}
-                  className="text-xs text-navy-600 hover:text-navy-900 font-medium"
+                  className="text-xs text-navy-600 hover:text-navy-900 font-medium print:hidden"
                 >
                   + Log
                 </Link>
@@ -504,7 +504,7 @@ export default function PitchDetailPage(): React.JSX.Element {
               {canEdit && (
                 <Link
                   to={`/assessments/new?pitch_id=${pitchId}`}
-                  className="text-xs text-navy-600 hover:text-navy-900 font-medium"
+                  className="text-xs text-navy-600 hover:text-navy-900 font-medium print:hidden"
                 >
                   + New
                 </Link>

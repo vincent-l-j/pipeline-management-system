@@ -198,6 +198,15 @@ whoever inserts the next test.
 - Utility-first: compose classes in `className`; avoid custom CSS. The only global
   stylesheet is `src/index.css` (Tailwind directives + print styles) — extend it
   only for cross-cutting concerns like print.
+- **Hide from paper by intent, never by element type.** A control that does
+  nothing on paper carries `print:hidden` where it is written — on the control,
+  or on the row or slot that holds only controls (`PageHeader`'s action slot
+  already does). Never add an element selector (`button`, `select`, `a`) to the
+  print stylesheet: a `<select>` _is_ its value, a pressed toggle _is_ the
+  choice, and a row that navigates _is_ the record, so hiding the element type
+  drops data while the label above it still prints. **Check:** printing a
+  filled-in form or a detail page shows every value the screen shows; assert it
+  in the browser suite with `emulateMedia("print")` and `checkVisibility()`.
 - Use the brand palette from `tailwind.config.ts`: `navy` (primary, 50–950) and
   `amber` (accent). Prefer these over raw Tailwind colors for brand surfaces;
   semantic states (red/green) are fine for errors/success.
@@ -212,7 +221,8 @@ whoever inserts the next test.
 - A data table goes inside `components/ui/TableScroll`, which scrolls it sideways
   on a narrow screen instead of letting it push the page past the viewport, and
   stops clipping on paper so the print-out is unchanged. Tables are not
-  restructured into card stacks — the print stylesheet has table-specific rules.
+  restructured into card stacks — the print stylesheet keeps rows whole and
+  repeats the header on each page.
   A scroll container clips on **both** axes, so anything that opens out of a row
   must claim its own flow room inside the container — `TableScroll` knows nothing
   about its content. `Combobox` does this: while its list is open it renders a

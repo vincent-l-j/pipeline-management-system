@@ -86,7 +86,7 @@ export default function AssessmentsPage(): React.JSX.Element {
           {canCreate && (
             <Link
               to="/assessments/new"
-              className="text-sm text-navy-600 underline hover:text-navy-900"
+              className="text-sm text-navy-600 underline hover:text-navy-900 print:hidden"
             >
               Create your first assessment
             </Link>

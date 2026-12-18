@@ -258,3 +258,73 @@ async function editMeeting() {
   );
   await userEvent.click(page.getByRole("button", { name: "Edit Meeting" }));
 }
+
+describe("printing a detail page", () => {
+  it.each(DETAIL_PAGES)(
+    "%s leaves its header actions off the paper",
+    async (_name, path, route, element, title, actions) => {
+      await show(path, route, element, title);
+      const controls = actions.map((name) =>
+        page.getByRole("main").getByText(name, { exact: true }).element(),
+      );
+
+      await commands.emulateMedia("print");
+
+      for (const [i, control] of controls.entries()) {
+        expect(control.checkVisibility(), actions[i]).toBe(false);
+      }
+    },
+  );
+
+  // Each entry is a row that navigates, and on paper a count over an empty
+  // card contradicts itself.
+  it("prints the pitch's meetings and assessments, not just their counts", async () => {
+    const responses: Record<string, unknown> = {
+      ...RESPONSES,
+      "/meetings?pitch_id=p1": [MEETING],
+      "/pitches/p1/assessments": [
+        {
+          id: "a1",
+          pitch_id: "p1",
+          version: 1,
+          assessment_date: "2026-05-27",
+          recommendation: "proceed",
+        },
+      ],
+    };
+    apiMocks.get.mockImplementation((url: string) =>
+      Promise.resolve({ data: responses[url] }),
+    );
+    await show(
+      "/pitches/p1",
+      "/pitches/:pitchId",
+      <PitchDetailPage />,
+      PITCH.title,
+    );
+    const meeting = page.getByText(MEETING.title).element();
+    const assessment = page.getByText("v1", { exact: true }).element();
+
+    await commands.emulateMedia("print");
+
+    expect(meeting.checkVisibility()).toBe(true);
+    expect(assessment.checkVisibility()).toBe(true);
+  });
+
+  // The importer's only content on paper was the button that opens it, so the
+  // card printed as a bordered strip with nothing in it.
+  it("Meeting detail prints no empty card where the note importer sits", async () => {
+    await show(
+      "/meetings/m1",
+      "/meetings/:meetingId",
+      <MeetingDetailPage />,
+      MEETING.title,
+    );
+    const importer = page
+      .getByRole("button", { name: /Import Meeting Notes/ })
+      .element().parentElement;
+
+    await commands.emulateMedia("print");
+
+    expect(importer?.checkVisibility()).toBe(false);
+  });
+});

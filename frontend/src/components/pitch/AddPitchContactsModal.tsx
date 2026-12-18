@@ -137,7 +137,7 @@ export default function AddPitchContactsModal({
           </div>
         )}
 
-        <div className="flex justify-end gap-2 mt-5">
+        <div className="flex justify-end gap-2 mt-5 print:hidden">
           <button
             type="button"
             onClick={onCancel}

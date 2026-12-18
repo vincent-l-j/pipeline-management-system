@@ -260,7 +260,7 @@ export default function ContactsPage(): React.JSX.Element {
               setCreating({ form: "add", query });
             }}
           />
-          <div className="flex gap-2">
+          <div className="flex gap-2 print:hidden">
             <button
               onClick={() => {
                 void addContact();

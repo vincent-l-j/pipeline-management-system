@@ -229,6 +229,13 @@ export default function ReportsPage(): React.JSX.Element {
           <h2 className="text-sm font-semibold text-navy-700">
             Pipeline Summary Table
           </h2>
+          {/* The select is hidden on paper, so the printout restates it: a
+              filtered table read without it looks like the whole pipeline. */}
+          <p className="hidden text-sm text-navy-700 print:block">
+            {stageFilter
+              ? `Stage: ${filteredPitches[0]?.stage_label ?? stageFilter}`
+              : "All stages"}
+          </p>
           <select
             value={stageFilter}
             onChange={(e) => {

@@ -131,7 +131,7 @@ export default function PitchAttachments({
             setDragging(false);
           }}
           onDrop={dropped}
-          className={`relative mb-4 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors ${
+          className={`relative mb-4 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors print:hidden ${
             dragging ? "border-teal-500 bg-teal-50" : "border-navy-200"
           }`}
         >

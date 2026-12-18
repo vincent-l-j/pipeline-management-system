@@ -96,7 +96,7 @@ export default function UsersPage(): React.JSX.Element {
                   <th className="text-left px-4 py-3 font-semibold text-navy-700">
                     Status
                   </th>
-                  <th className="text-left px-4 py-3 font-semibold text-navy-700">
+                  <th className="text-left px-4 py-3 font-semibold text-navy-700 print:hidden">
                     Actions
                   </th>
                 </tr>
@@ -144,7 +144,7 @@ export default function UsersPage(): React.JSX.Element {
                         {u.is_active ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 print:hidden">
                       {editingId === u.id ? (
                         <div className="flex gap-2">
                           <button

@@ -314,7 +314,7 @@ export default function ContactsPage(): React.JSX.Element {
                     Organisations
                   </th>
                   {(canEdit || canRemove) && (
-                    <th className="text-right px-4 py-3 font-semibold text-navy-700 rounded-tr-xl">
+                    <th className="text-right px-4 py-3 font-semibold text-navy-700 rounded-tr-xl print:hidden">
                       Actions
                     </th>
                   )}
@@ -379,7 +379,7 @@ export default function ContactsPage(): React.JSX.Element {
                           }}
                         />
                       </td>
-                      <td className="px-4 py-3 text-right align-top">
+                      <td className="px-4 py-3 text-right align-top print:hidden">
                         <span className="inline-flex gap-2">
                           <button
                             onClick={() => {
@@ -420,7 +420,7 @@ export default function ContactsPage(): React.JSX.Element {
                         {organisationNames(c) || "-"}
                       </td>
                       {(canEdit || canRemove) && (
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3 text-right print:hidden">
                           {confirmingId === c.id ? (
                             <span className="inline-flex gap-2">
                               <button

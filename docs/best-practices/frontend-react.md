@@ -204,9 +204,15 @@ whoever inserts the next test.
   already does). Never add an element selector (`button`, `select`, `a`) to the
   print stylesheet: a `<select>` _is_ its value, a pressed toggle _is_ the
   choice, and a row that navigates _is_ the record, so hiding the element type
-  drops data while the label above it still prints. **Check:** printing a
-  filled-in form or a detail page shows every value the screen shows; assert it
-  in the browser suite with `emulateMedia("print")` and `checkVisibility()`.
+  drops data while the label above it still prints. Hide the whole of what the
+  control leaves behind, not just the control: an actions column hides its
+  header and every cell, a card that holds only a control hides the card, and
+  a glyph that only signals an affordance (a disclosure caret) hides itself. A
+  hidden control whose _state_ shapes what prints — a filter — is restated as
+  text that only paper shows. **Check:** printing a filled-in form, a detail
+  page or a filtered list shows every value the screen shows and nothing a
+  reader could only click; assert it in the browser suite with
+  `emulateMedia("print")` and `checkVisibility()`.
 - Use the brand palette from `tailwind.config.ts`: `navy` (primary, 50–950) and
   `amber` (accent). Prefer these over raw Tailwind colors for brand surfaces;
   semantic states (red/green) are fine for errors/success.
